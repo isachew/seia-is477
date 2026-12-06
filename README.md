@@ -191,36 +191,45 @@ Taken together, the three questions give a consistent picture. Richer, more deve
 The complete data curation and analysis workflow can be reproduced from a fresh copy of the repository without modifying any scripts or file paths. The workflow was successfully tested in a newly created Python 3.12 environment.
 
 
+
 ### Step 1: Clone the Repository
 
-Open Terminal (macOS/Linux) or Command Prompt (Windows). Navigate to a directory where you would like to store the project.
+Open Terminal and run the following commands individually. The `git clone` command automatically downloads the repository, so there is no need to manually download or extract a ZIP file from GitHub.
 
-The `git clone` command automatically downloads the repository. There is no need to manually download or extract a ZIP file.
+Navigate to the Downloads folder:
 
-Run the following commands individually:
+```bash
+cd ~/Downloads
+```
+
+Clone the GitHub repository:
 
 ```bash
 git clone https://github.com/isachew/seia-is477.git
+```
+
+Navigate into the project folder:
+
+```bash
 cd seia-is477
 ```
 
-#### Before the Final Release
-
-If testing the workflow before the final release has been published, continue directly to Step 2 using the main branch.
-
-#### After the Final Release
-
-If reproducing the final submitted version, run:
+Check out the final submitted version of the project:
 
 ```bash
 git checkout final-project
 ```
 
-The `final-project` tag will be available once the final project release has been published.
+Confirm that you are in the correct directory:
 
-Before proceeding, confirm that you are inside the repository folder containing `README.md`, `requirements.txt`, `scripts/`, `data/` and `results/`.
+```bash
+ls
+```
+
+The directory should contain `README.md`, `requirements.txt`, `LICENSE`, `scripts/`, `data/`, `docs/` and `results/`.
 
 All remaining commands must be executed from this directory.
+
 
 
 ### Step 2: Create a virtual environment
