@@ -61,8 +61,9 @@ The project delivers a reusable integrated dataset with a data dictionary and ma
 
 ### Ethical and legal constraints
 - Country-level aggregate statistics only; no personal data.
-- Licenses: OWID CC BY (underlying Global Carbon Project data credited), UNDP HDR CC BY 3.0 IGO, World Bank CC BY 4.0. All allow redistribution with attribution, so raw files are committed.
-- Our code: MIT License ([`LICENSE`](LICENSE)). Integrated dataset: CC BY 4.0. Details in [`docs/data_licenses.md`](docs/data_licenses.md).
+- Source datasets are subject to the applicable licensing and attribution requirements of OWID, UNDP, the World Bank and their underlying data providers.
+- Original project software is distributed under the [MIT License](LICENSE). The raw, cleaned and integrated datasets remain subject to their respective source-specific licensing requirements. No blanket license is assigned to third-party data. Additional details are provided in [data_licenses.md](docs/data_licenses.md).
+
 - GDP is in current US dollars; no causal claims.
 
 ## Data quality
@@ -78,12 +79,23 @@ Scripts: [`assess_data_quality.py`](scripts/assess_data_quality.py) → [`result
 - **Consistency:** no duplicate keys; different layouts (long vs wide); aggregates mixed in (1,217 OWID rows without codes; 266 World Bank entities).
 - **Integration feasibility:** all sources share ISO-3 code + year at the country-year level, overlapping 1990–2023.
 
+
 ### Post-integration
-- **Accuracy:** one flag, Kuwait 1991 at 364.9 t per person; same value in raw OWID file (likely 1991 oil fires); kept and documented.
-- **Completeness:** CO₂ missing fell 9.00% → 1.22%, GDP 4.39% → 1.96% after removing aggregates. Usable rows: RQ1 88.4%, RQ2 89.2%, RQ3 83.7%.
-- **Timeliness:** no 2023 renewable data, so RQ3 uses 2021.
-- **Consistency:** one row per country-year, 0 duplicates.
-- **Evidence integration worked:** all 6,630 keys kept and missing counts identical before and after the join ([`integration_summary.csv`](results/integration/integration_summary.csv)).
+
+- **Accuracy:** All six indicators achieved a 100% source-to-integrated reconciliation match across 6,630 country-year records, with zero mismatches. One unusually high CO₂ per capita observation for Kuwait in 1991 was verified against the original OWID dataset and retained.
+- **Completeness:** The integrated dataset contains 5,189 records with complete values across all six indicators (78.27%). Missing values were preserved rather than imputed.
+- **Timeliness:** The integrated dataset covers 1990–2023. Renewable energy data ends in 2022, with limited coverage in that year, so RQ3 uses 2021.
+- **Consistency:** The integrated dataset contains 6,630 unique country-year records across 195 countries and 34 years, with zero duplicate country-year keys.
+- **Evidence of successful integration:** All six cleaned datasets were successfully integrated without introducing additional missing values or changing the corresponding cleaned source values.
+
+Supporting artifacts:
+- [Post-integration assessment summary](results/post_integration_quality/assessment_summary.md)
+- [Source-to-integrated reconciliation](results/post_integration_quality/source_reconciliation.csv)
+- [Indicator completeness](results/post_integration_quality/indicator_completeness.csv)
+- [Temporal coverage](results/post_integration_quality/temporal_coverage.csv)
+- [Quality flags](results/post_integration_quality/quality_flags.csv)
+- [Research question coverage](results/post_integration_quality/research_question_coverage.csv)
+- [Integration summary](results/integration/integration_summary.csv)
 
 ## Data cleaning
 
@@ -169,41 +181,102 @@ Taken together, the three questions give a consistent picture. Richer, more deve
 - **Licensing:** confirming terms took longer than planned, especially redistributing the UNDP file.
 - **Reproducibility:** relative paths, committed data, declared dependencies, fresh-clone testing.
 - **Schedule:** acquisition through integration ran about a week late; tasks were reassigned in the status report.
+- **Software dependencies:** Initial testing in a fresh Python environment revealed that SciPy was missing from the declared dependencies. Although the workflow ran successfully in the original development environment, Spearman correlation calculations failed in the new environment. Adding SciPy to `requirements.txt` resolved the issue and allowed the complete workflow to run successfully.
+- **Reproducible data acquisition:** Source datasets may change when providers publish updated versions. To preserve the original analysis, the acquisition workflow retrieves missing datasets from a fixed GitHub commit and verifies them against a permanent SHA-256 checksum manifest. Updated source downloads are stored separately from the original snapshots.
+
+
 
 ## Reproducing
 
-These steps run the complete workflow on a fresh clone. They need Python 3.10 or newer and about 30 MB of disk space. No internet connection is needed: all input data is included in the repository.
+The complete data curation and analysis workflow can be reproduced from a fresh copy of the repository without modifying any scripts or file paths. The workflow was successfully tested in a newly created Python 3.12 environment.
 
-1. **Clone the repository and check out the final release.**
-   ```bash
-   git clone https://github.com/isachew/seia-is477.git
-   cd seia-is477
-   git checkout final-project
-   ```
-2. **Create a virtual environment and install the dependencies** listed in [`requirements.txt`](requirements.txt).
-   ```bash
-   python -m venv .venv
-   source .venv/bin/activate        # Windows: .venv\Scripts\activate
-   pip install -r requirements.txt
-   ```
-3. **Run the whole workflow** from the repository root with [`scripts/run_all.py`](scripts/run_all.py):
-   ```bash
-   python scripts/run_all.py
-   ```
-   This runs the following scripts in order. Each one can also be run on its own.
+### Step 1: Clone the repository
 
-   | Step | Script | Input | Output |
-   |---|---|---|---|
-   | 1. Verify raw data | [`verify_raw_data.py`](scripts/verify_raw_data.py) | `data/raw/` | [`results/integrity/`](results/integrity/) |
-   | 2. Pre-integration quality | [`assess_data_quality.py`](scripts/assess_data_quality.py) | `data/raw/` | [`results/pre_integration_quality/`](results/pre_integration_quality/) |
-   | 3. Clean | [`clean_data.py`](scripts/clean_data.py) | `data/raw/` | [`data/cleaned/`](data/cleaned/), [`results/cleaning/`](results/cleaning/) |
-   | 4. Integrate | [`integrate_data.py`](scripts/integrate_data.py) | `data/cleaned/` | [`data/integrated/`](data/integrated/), [`results/integration/`](results/integration/) |
-   | 5. Post-integration quality | [`assess_post_integration.py`](scripts/assess_post_integration.py) | `data/integrated/` | [`results/post_integration_quality/`](results/post_integration_quality/) |
-   | 6. Analyze | [`analyze_data.py`](scripts/analyze_data.py) | `data/integrated/` | [`results/analysis/`](results/analysis/) |
+```bash
+git clone https://github.com/isachew/seia-is477.git
+cd seia-is477
+git checkout final-project
+```
 
-   The run finishes with `All processing steps completed successfully!` and regenerates every file in `data/cleaned/`, `data/integrated/` and `results/`.
+### Step 2: Create a virtual environment
 
-4. **(Optional) Re-download the source data.** [`scripts/acquire_data.py`](scripts/acquire_data.py) downloads fresh copies of the OWID file and the four World Bank indicators into `data/downloads/` and prints their SHA-256 checksums. Because the providers update these files in place, new downloads will usually differ from our snapshot, so the workflow uses the committed files in `data/raw/`, which match the checksums in [`observed_sha256.csv`](results/pre_integration_quality/observed_sha256.csv). The UNDP file must be downloaded by hand: go to https://hdr.undp.org/data-center/documentation-and-downloads, download the *Composite indices complete time series* CSV, and save it as `data/raw/HDR25_Composite_indices_complete_time_series.csv`.
+```bash
+python -m venv .venv
+source .venv/bin/activate
+```
+
+For Windows, activate the environment using `.venv\Scripts\activate`.
+
+### Step 3: Install software dependencies
+
+Install the packages specified in [requirements.txt](requirements.txt):
+
+```bash
+python -m pip install -r requirements.txt
+```
+
+The required packages include pandas, NumPy, openpyxl, Matplotlib and SciPy.
+
+### Step 4: Execute the automated workflow
+
+From the repository root, run:
+
+```bash
+python scripts/run_all.py
+```
+
+The [workflow orchestration script](scripts/run_all.py) executes seven separate scripts in the following order:
+
+| Step | Script | Purpose |
+|---|---|---|
+| 1 | [acquire_data.py](scripts/acquire_data.py) | Retrieve missing original data snapshots and verify checksums |
+| 2 | [verify_raw_data.py](scripts/verify_raw_data.py) | Verify raw data integrity |
+| 3 | [assess_data_quality.py](scripts/assess_data_quality.py) | Assess pre-integration data quality |
+| 4 | [clean_data.py](scripts/clean_data.py) | Clean and standardize source datasets |
+| 5 | [integrate_data.py](scripts/integrate_data.py) | Integrate datasets using country-year keys |
+| 6 | [assess_post_integration.py](scripts/assess_post_integration.py) | Assess integrated data quality and reconcile source values |
+| 7 | [analyze_data.py](scripts/analyze_data.py) | Generate research findings and visualizations |
+
+Successful execution concludes with:
+
+`All processing steps completed successfully!`
+
+The workflow regenerates the [cleaned datasets](data/cleaned/), [integrated dataset](data/integrated/) and [analysis and quality assessment results](results/).
+
+### Step 5: Verify software dependencies
+
+```bash
+python -m pip check
+```
+
+The expected output is:
+
+`No broken requirements found.`
+
+### Data Acquisition and Integrity
+
+The original six datasets are preserved in [data/raw/](data/raw/). If an original dataset is missing, the acquisition script automatically retrieves it from a fixed GitHub commit.
+
+All raw datasets are verified against the original SHA-256 checksums stored in the [permanent checksum manifest](docs/raw_data_sha256.csv). The workflow stops if a checksum does not match.
+
+Automated retrieval was tested by temporarily removing the GDP per capita dataset. The acquisition script successfully downloaded the original file and verified its checksum.
+
+Updated OWID and World Bank data can optionally be downloaded using:
+
+```bash
+python scripts/acquire_data.py --refresh
+```
+
+Updated downloads are stored separately in `data/downloads/` and do not overwrite the original snapshots used for the reported findings.
+
+Internet access is required to install software dependencies, retrieve missing snapshots or download updated source data.
+
+### Reproducibility Validation
+
+The complete workflow was successfully executed in a fresh Python 3.12 environment using the declared software dependencies. The test reproduced an integrated dataset containing 6,630 country-year records across 195 countries and 34 years.
+
+Post-integration validation confirmed zero duplicate country-year keys and a 100% source-to-integrated reconciliation match across all six indicators. The workflow also successfully regenerated the findings and visualizations for all three research questions.
+
 
 ## References
 
@@ -218,11 +291,14 @@ These steps run the complete workflow on a fresh clone. They need Python 3.10 or
 
 ### Software
 
-- Python Software Foundation. *Python* (version 3.10 or newer). https://www.python.org/
+- Python Software Foundation. *Python* (version 3.12 or newer). https://www.python.org/
 - The pandas development team. *pandas-dev/pandas: Pandas*. Zenodo. https://doi.org/10.5281/zenodo.3509134
 - McKinney, W. (2010). Data structures for statistical computing in Python. *Proceedings of the 9th Python in Science Conference*, 56–61.
 - Harris, C. R., et al. (2020). Array programming with NumPy. *Nature*, 585, 357–362. https://doi.org/10.1038/s41586-020-2649-2
 - Hunter, J. D. (2007). Matplotlib: A 2D graphics environment. *Computing in Science & Engineering*, 9(3), 90–95. https://doi.org/10.1109/MCSE.2007.55
+- Virtanen, P., et al. (2020). SciPy 1.0: Fundamental algorithms for scientific computing in Python. *Nature Methods*, 17, 261–272. https://doi.org/10.1038/s41592-019-0686-2
+- openpyxl development team. *openpyxl: A Python library to read/write Excel 2010 xlsx/xlsm files*. https://openpyxl.readthedocs.io/
+
 
 ### Methods
 
