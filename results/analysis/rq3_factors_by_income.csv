@@ -1,0 +1,13 @@
+income_group,gdp_per_capita_range,factor,spearman_rho_with_co2,median_co2_factor_above_median,median_co2_factor_below_median,n
+Q1 (lowest),"264-2,445",urban_population_pct,0.433,0.46,0.28,46
+Q1 (lowest),"264-2,445",industry_share_pct,0.172,0.46,0.28,46
+Q1 (lowest),"264-2,445",renewable_energy_pct,-0.791,0.16,0.67,46
+Q2,"2,456-5,975",urban_population_pct,0.363,2.55,1.25,46
+Q2,"2,456-5,975",industry_share_pct,0.338,2.28,1.28,46
+Q2,"2,456-5,975",renewable_energy_pct,-0.674,1.13,2.55,46
+Q3,"6,061-19,031",urban_population_pct,-0.114,3.55,4.08,46
+Q3,"6,061-19,031",industry_share_pct,0.225,4.08,3.54,46
+Q3,"6,061-19,031",renewable_energy_pct,-0.542,3.53,4.16,46
+Q4 (highest),"19,403-201,945",urban_population_pct,0.34,8.2,6.32,46
+Q4 (highest),"19,403-201,945",industry_share_pct,0.546,9.18,5.36,46
+Q4 (highest),"19,403-201,945",renewable_energy_pct,-0.504,6.19,8.41,46

@@ -1,0 +1,5 @@
+hdi_group,countries,median_co2_per_capita
+Low,23,0.18
+Medium,42,0.73
+High,49,2.89
+Very high,73,5.66

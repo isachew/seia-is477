@@ -1,0 +1,5 @@
+sample,variable,spearman_rho_with_co2,n
+2023 snapshot,gdp_per_capita,0.854,187
+2023 snapshot,hdi,0.843,187
+All years 1990-2023 (pooled),gdp_per_capita,0.848,5862
+All years 1990-2023 (pooled),hdi,0.857,5862
