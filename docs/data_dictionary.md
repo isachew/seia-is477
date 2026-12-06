@@ -36,17 +36,28 @@ The renewable energy consumption dataset has no available observations for 2023.
 
 GDP per capita is measured in current US dollars rather than inflation-adjusted or purchasing-power-parity dollars. This distinction should be considered when comparing income levels across countries and years.
 
-The dataset also contains one unusually high CO₂ emissions observation flagged during the post-integration quality assessment. This observation requires verification against the original source before deciding whether it should be included in specific analyses.
+The dataset contains one unusually high CO₂ emissions observation for Kuwait in 1991. This observation was flagged during the post-integration quality assessment and checked against the original OWID dataset. The value was retained because it matches the original source. Source-to-integrated reconciliation also confirmed that all six indicators were preserved during integration, with a 100% match rate and zero mismatched rows.
 
 ## Data Processing
 
-The integrated dataset was produced through the following scripts:
+The integrated dataset is produced through the following automated workflow:
 
-1. `scripts/assess_data_quality.py`
-2. `scripts/clean_data.py`
-3. `scripts/integrate_data.py`
-4. `scripts/assess_post_integration.py`
+1. [Data acquisition](../scripts/acquire_data.py)
+2. [Raw data integrity verification](../scripts/verify_raw_data.py)
+3. [Pre-integration quality assessment](../scripts/assess_data_quality.py)
+4. [Data cleaning](../scripts/clean_data.py)
+5. [Data integration](../scripts/integrate_data.py)
+6. [Post-integration quality assessment](../scripts/assess_post_integration.py)
+7. [Data analysis and visualization](../scripts/analyze_data.py)
 
-Raw dataset integrity is checked using `scripts/verify_raw_data.py`. The workflow is coordinated through `scripts/run_all.py`.
+The complete workflow is coordinated through [run_all.py](../scripts/run_all.py).
 
 Original data files are preserved in `data/raw/`, cleaned datasets are stored in `data/cleaned/` and the integrated dataset is stored in `data/integrated/`.
+
+The original SHA-256 checksums are recorded in the [permanent checksum manifest](raw_data_sha256.csv).
+
+Additional post-integration quality assessment results include:
+
+- [Source-to-integrated reconciliation](../results/post_integration_quality/source_reconciliation.csv)
+- [Temporal coverage by indicator](../results/post_integration_quality/temporal_coverage.csv)
+- [Quality flags](../results/post_integration_quality/quality_flags.csv)
