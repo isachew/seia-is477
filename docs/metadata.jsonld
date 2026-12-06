@@ -7,6 +7,26 @@
   "url": "https://github.com/isachew/seia-is477",
   "identifier": "https://github.com/isachew/seia-is477/blob/main/data/integrated/country_year_integrated.csv",
   "temporalCoverage": "1990/2023",
+  "version": "1.0",
+"license": "https://github.com/isachew/seia-is477/blob/main/docs/data_licenses.md",
+"isAccessibleForFree": true,
+"additionalProperty": [
+  {
+    "@type": "PropertyValue",
+    "name": "Number of records",
+    "value": 6630
+  },
+  {
+    "@type": "PropertyValue",
+    "name": "Number of countries",
+    "value": 195
+  },
+  {
+    "@type": "PropertyValue",
+    "name": "Primary key",
+    "value": "iso3, year"
+  }
+],
   "spatialCoverage": {
     "@type": "Place",
     "name": "195 countries represented by ISO-3 country codes"
