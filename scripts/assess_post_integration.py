@@ -141,6 +141,71 @@ for name, cols in research_sets.items():
 rq = pd.DataFrame(rq_results)
 rq.to_csv(OUT / "research_question_coverage.csv", index=False)
 
+# Source-to-integrated value reconciliation
+import numpy as np
+
+reconciliation = []
+
+for col in variables:
+    source = pd.read_csv(
+        ROOT / "data" / "cleaned" / f"{col}.csv",
+        dtype={"iso3": "string"}
+    )
+
+    comparison = df[["iso3", "year", col]].merge(
+        source[["iso3", "year", col]],
+        on=["iso3", "year"],
+        how="left",
+        suffixes=("_integrated", "_source"),
+        validate="one_to_one"
+    )
+
+    matches = np.isclose(
+        comparison[f"{col}_integrated"],
+        comparison[f"{col}_source"],
+        rtol=1e-9,
+        atol=1e-9,
+        equal_nan=True
+    )
+
+    reconciliation.append({
+        "indicator": col,
+        "rows_checked": len(comparison),
+        "matching_rows": int(matches.sum()),
+        "mismatched_rows": int((~matches).sum()),
+        "match_pct": round(matches.mean() * 100, 2)
+    })
+
+reconciliation_df = pd.DataFrame(reconciliation)
+
+reconciliation_df.to_csv(
+    OUT / "source_reconciliation.csv",
+    index=False
+)
+
+print("\nSource-to-integrated reconciliation:")
+print(reconciliation_df.to_string(index=False))
+
+
+# Temporal coverage by indicator
+temporal_summary = []
+
+for col in variables:
+    observed = df.loc[df[col].notna()]
+
+    temporal_summary.append({
+        "indicator": col,
+        "first_available_year": observed["year"].min(),
+        "last_available_year": observed["year"].max(),
+        "years_with_data": observed["year"].nunique(),
+        "countries_with_data": observed["iso3"].nunique()
+    })
+
+pd.DataFrame(temporal_summary).to_csv(
+    OUT / "temporal_coverage.csv",
+    index=False
+)
+
 # 5. Markdown summary
 countries = df["iso3"].nunique()
 years = df["year"].nunique()
@@ -187,16 +252,18 @@ lines += [
     "- Range checks cannot verify every value's accuracy.",
     "- High CO2 values require verification against OWID.",
     "- ISO-3 codes have not been checked against an official registry.",
-    "- Source-to-integrated value reconciliation remains necessary.",
+    "- Source-to-integrated reconciliation results are documented in source_reconciliation.csv.",
     "- Missing values were preserved rather than estimated.",
-    "- RQ2 still requires a defined very-high-HDI country selection.",
+    "- RQ2 defines very-high-HDI countries using an HDI of 0.800 or above in 2023.",
     "",
     "## Generated Files",
     "",
     "- indicator_completeness.csv",
     "- yearly_coverage.csv",
     "- quality_flags.csv",
-    "- research_question_coverage.csv"
+    "- research_question_coverage.csv",
+    "- source_reconciliation.csv",
+    "- temporal_coverage.csv"
 ]
 
 (OUT / "assessment_summary.md").write_text(
@@ -211,4 +278,4 @@ print(
 print(f"Duplicate country-year keys: {duplicates}")
 print(f"Quality flags: {len(issues)}")
 print(rq[["analysis", "complete_rows"]].to_string(index=False))
-print(f"Saved five files in: {OUT.relative_to(ROOT)}")
+print(f"Saved seven files in: {OUT.relative_to(ROOT)}")
