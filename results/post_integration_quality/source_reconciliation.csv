@@ -1,0 +1,7 @@
+indicator,rows_checked,matching_rows,mismatched_rows,match_pct
+hdi,6630,6630,0,100.0
+co2_per_capita,6630,6630,0,100.0
+gdp_per_capita,6630,6630,0,100.0
+urban_population_pct,6630,6630,0,100.0
+industry_share_pct,6630,6630,0,100.0
+renewable_energy_pct,6630,6630,0,100.0

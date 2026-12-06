@@ -1,0 +1,7 @@
+indicator,first_available_year,last_available_year,years_with_data,countries_with_data
+hdi,1990,2023,34,193
+co2_per_capita,1990,2023,34,193
+gdp_per_capita,1990,2023,34,194
+urban_population_pct,1990,2023,34,195
+industry_share_pct,1990,2023,34,192
+renewable_energy_pct,1990,2022,33,193

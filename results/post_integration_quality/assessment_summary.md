@@ -30,9 +30,9 @@
 - Range checks cannot verify every value's accuracy.
 - High CO2 values require verification against OWID.
 - ISO-3 codes have not been checked against an official registry.
-- Source-to-integrated value reconciliation remains necessary.
+- Source-to-integrated reconciliation results are documented in source_reconciliation.csv.
 - Missing values were preserved rather than estimated.
-- RQ2 still requires a defined very-high-HDI country selection.
+- RQ2 defines very-high-HDI countries using an HDI of 0.800 or above in 2023.
 
 ## Generated Files
 
@@ -40,3 +40,5 @@
 - yearly_coverage.csv
 - quality_flags.csv
 - research_question_coverage.csv
+- source_reconciliation.csv
+- temporal_coverage.csv
