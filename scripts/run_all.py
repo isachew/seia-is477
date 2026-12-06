@@ -13,6 +13,7 @@ SCRIPTS = [
     "clean_data.py",
     "integrate_data.py",
     "assess_post_integration.py",
+    "analyze_data.py",
 ]
 
 def main():
