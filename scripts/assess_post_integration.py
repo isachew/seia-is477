@@ -96,13 +96,41 @@ for col, (lower, upper) in rules.items():
         f"Expected range: {lower} to {upper}"
     )
 
-# Flag extreme CO2 values for review, not automatic removal
-record(
-    "review_high_co2_per_capita",
-    df["co2_per_capita"] > 100,
-    "Verify value against original OWID dataset"
+# Verify extreme CO2 values against the original source
+raw_owid = pd.read_csv(
+    ROOT / "data/raw/owid-co2-data.csv",
+    usecols=["iso_code", "year", "co2_per_capita"]
 )
 
+extreme_rows = df.loc[df["co2_per_capita"] > 100]
+
+for _, row in extreme_rows.iterrows():
+    source = raw_owid.loc[
+        (raw_owid["iso_code"] == row["iso3"]) &
+        (raw_owid["year"] == row["year"]),
+        "co2_per_capita"
+    ]
+
+    verified = (
+        len(source) == 1 and
+        abs(source.iloc[0] - row["co2_per_capita"]) < 1e-9
+    )
+
+    issues.append({
+        "issue": (
+            "verified_high_co2_per_capita"
+            if verified else
+            "review_high_co2_per_capita"
+        ),
+        "iso3": row["iso3"],
+        "year": row["year"],
+        "detail": (
+            f"Value {row['co2_per_capita']} matches original "
+            "OWID data; retained as a source-reported outlier."
+            if verified else
+            "Unable to reconcile with original OWID data."
+        )
+    })
 pd.DataFrame(
     issues,
     columns=["issue", "iso3", "year", "detail"]
@@ -250,7 +278,7 @@ lines += [
     "## Limitations",
     "",
     "- Range checks cannot verify every value's accuracy.",
-    "- High CO2 values require verification against OWID.",
+    "- Extreme CO2 values are checked against the original OWID dataset. Verification outcomes are recorded in quality_flags.csv.",
     "- ISO-3 codes have not been checked against an official registry.",
     "- Source-to-integrated reconciliation results are documented in source_reconciliation.csv.",
     "- Missing values were preserved rather than estimated.",
