@@ -28,7 +28,7 @@
 ## Limitations
 
 - Range checks cannot verify every value's accuracy.
-- High CO2 values require verification against OWID.
+- Extreme CO2 values are checked against the original OWID dataset. Verification outcomes are recorded in quality_flags.csv.
 - ISO-3 codes have not been checked against an official registry.
 - Source-to-integrated reconciliation results are documented in source_reconciliation.csv.
 - Missing values were preserved rather than estimated.

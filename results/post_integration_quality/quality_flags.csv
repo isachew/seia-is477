@@ -1,2 +1,2 @@
 issue,iso3,year,detail
-review_high_co2_per_capita,KWT,1991,Verify value against original OWID dataset
+verified_high_co2_per_capita,KWT,1991,Value 364.853 matches original OWID data; retained as a source-reported outlier.
