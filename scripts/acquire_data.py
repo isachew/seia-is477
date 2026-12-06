@@ -2,6 +2,8 @@
 from pathlib import Path
 from urllib.request import urlopen
 import hashlib
+import argparse
+import shutil
 
 ROOT = Path(__file__).resolve().parents[1]
 DOWNLOAD_DIR = ROOT / "data" / "downloads"
@@ -84,6 +86,56 @@ def download_world_bank():
         print(f"Saved to: {destination}")
         print(f"SHA-256: {sha256}")
 
+def acquire_snapshots():
+    """Acquire the original data snapshots included in the repository."""
+
+    raw_dir = ROOT / "data" / "raw"
+    raw_dir.mkdir(parents=True, exist_ok=True)
+
+    required_files = [
+        "owid-co2-data.csv",
+        "HDR25_Composite_indices_complete_time_series.csv",
+        *WORLD_BANK_INDICATORS.keys(),
+    ]
+
+    for filename in required_files:
+        destination = raw_dir / filename
+
+        if not destination.is_file():
+            raise FileNotFoundError(
+                f"Missing original data snapshot: {filename}. "
+                "Restore the file from the project repository."
+            )
+
+        sha256 = hashlib.sha256(
+            destination.read_bytes()
+        ).hexdigest()
+
+        print(f"Acquired snapshot: {filename}")
+        print(f"SHA-256: {sha256}")
+
+    print("\nAll six original data snapshots are available.")
+
+
+def main():
+    parser = argparse.ArgumentParser(
+        description="Acquire project datasets."
+    )
+
+    parser.add_argument(
+        "--refresh",
+        action="store_true",
+        help="Download updated source data separately."
+    )
+
+    args = parser.parse_args()
+
+    if args.refresh:
+        download_owid()
+        download_world_bank()
+    else:
+        acquire_snapshots()
+
+
 if __name__ == "__main__":
-    download_owid()
-    download_world_bank()
+    main()
