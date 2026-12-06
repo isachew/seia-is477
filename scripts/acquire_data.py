@@ -87,34 +87,59 @@ def download_world_bank():
         print(f"SHA-256: {sha256}")
 
 def acquire_snapshots():
-    """Acquire the original data snapshots included in the repository."""
+    """Retrieve and verify the original project data snapshots."""
+    import csv
 
     raw_dir = ROOT / "data" / "raw"
     raw_dir.mkdir(parents=True, exist_ok=True)
 
-    required_files = [
-        "owid-co2-data.csv",
-        "HDR25_Composite_indices_complete_time_series.csv",
-        *WORLD_BANK_INDICATORS.keys(),
-    ]
+    manifest = ROOT / "docs" / "raw_data_sha256.csv"
 
-    for filename in required_files:
+    snapshot_url = (
+        "https://raw.githubusercontent.com/"
+        "isachew/seia-is477/"
+        "7e73fe7f87c78c21181c4e7ff889d32ea787c28c/"
+        "data/raw/"
+    )
+
+    with manifest.open(newline="", encoding="utf-8") as file:
+        records = list(csv.DictReader(file))
+
+    for record in records:
+        filename = record["file"]
+        expected_hash = record["sha256_observed"].lower()
         destination = raw_dir / filename
 
         if not destination.is_file():
-            raise FileNotFoundError(
-                f"Missing original data snapshot: {filename}. "
-                "Restore the file from the project repository."
-            )
+            print(f"Downloading original snapshot: {filename}")
 
-        sha256 = hashlib.sha256(
+            with urlopen(
+                snapshot_url + filename, timeout=120
+            ) as response:
+                content = response.read()
+
+            downloaded_hash = hashlib.sha256(content).hexdigest()
+
+            if downloaded_hash != expected_hash:
+                raise RuntimeError(
+                    f"Downloaded checksum mismatch: {filename}"
+                )
+
+            destination.write_bytes(content)
+
+        actual_hash = hashlib.sha256(
             destination.read_bytes()
         ).hexdigest()
 
-        print(f"Acquired snapshot: {filename}")
-        print(f"SHA-256: {sha256}")
+        if actual_hash != expected_hash:
+            raise RuntimeError(
+                f"Checksum mismatch: {filename}"
+            )
 
-    print("\nAll six original data snapshots are available.")
+        print(f"Verified snapshot: {filename}")
+        print(f"SHA-256: {actual_hash}")
+
+    print("\nAll original data snapshots passed verification.")
 
 
 def main():
