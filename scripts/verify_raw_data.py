@@ -7,9 +7,7 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
 RAW = ROOT / "data/raw"
-CHECKSUMS = (
-    ROOT / "results/pre_integration_quality/observed_sha256.csv"
-)
+CHECKSUMS = ROOT / "docs/raw_data_sha256.csv"
 
 def sha256_file(path):
     digest = hashlib.sha256()
