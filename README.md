@@ -44,7 +44,7 @@ We organized this project around the DataONE lifecycle: Plan → Collect → Ass
 1. Plan: We determined the research questions, datasets, roles, and time frames
    - Found in the project plan and status report
 2. Collect: We used 6 source files and stored them unchanged
-   - Found in scripts/acquire_data.py then to data/raw/
+   - Found in ['scripts/acquire_data.py'](scripts/acquire_data.py) then to ['data/raw/'](data/raw/)
 3. Assure: We verified the integrity of the files, assessed their quality, then cleaned data
    - Found in scripts/verify_raw_data.py, scripts/assess_data
 
