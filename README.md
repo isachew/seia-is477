@@ -116,34 +116,40 @@ Interpretation constraints: GDP/capita is in current USD, not adjusted for purch
 
 ## Data quality
 
-*Draft outline (500–1000 words)*
+We assessed quality twice, before and after the integration, covering the four required dimensions: accuracy, completeness, timeliness and consistency.
 
-Scripts: [`assess_data_quality.py`](scripts/assess_data_quality.py) → [`results/pre_integration_quality/`](results/pre_integration_quality/); [`assess_post_integration.py`](scripts/assess_post_integration.py) → [`results/post_integration_quality/`](results/post_integration_quality/). All six raw files pass the SHA-256 check ([`verification_results.csv`](results/integrity/verification_results.csv)).
+Scripts: [`assess_data_quality.py`](scripts/assess_data_quality.py) → [`results/pre_integration_quality/`](results/pre_integration_quality/); [`assess_post_integration.py`](scripts/assess_post_integration.py) → [`results/post_integration_quality/`](results/post_integration_quality/). Before the assessments, ['scripts/verify_raw_data.py'](scripts/verify_raw_data.py) confirmed that all six raw files match the SHA-256 checksums in ([`verification_results.csv`](results/integrity/verification_results.csv)).
 
-### Pre-integration
-- **Accuracy:** no negative values, no HDI above 1, no percentages above 100.
-- **Completeness:** missing values from 0.38% (urban population) to 13.54% (industry share); only 141 of 195 countries have HDI in 1990.
-- **Timeliness:** downloaded Nov 15, 2026; renewable energy ends in 2022 (54 countries that year); HDI ends in 2023.
-- **Consistency:** no duplicate keys; different layouts (long vs wide); aggregates mixed in (1,217 OWID rows without codes; 266 World Bank entities).
-- **Integration feasibility:** all sources share ISO-3 code + year at the country-year level, overlapping 1990–2023.
+### Pre-integration assessment
+The assessment was run on raw files that are unmodified, restricted to 1990-2023. It ran before the aggregates were removed, so it also describes the non-country rows.
+
+- **Accuracy:** We screened indicators for negative values, HDI above 1, and percentages above 100. We found non of these in any of the 6 sources. These are screening checks but not proof that every value is accurate.
+  
+- **Completeness:** Missing values range from 0.38% (urban population) to 13.54% (industry share). The other sources fall between: GDP/capita 4.39%, renewable energy 8.96%, OWID CO2 9.00% and HDI 9.85%. Coverage also varies by country as only 141 of 195 countries have HDI in 1990.
+  
+- **Timeliness:** Files were downloaded on November 15 2026. HDI and OWID run through 2023, but the World Bank renewable energy series ends in 2022. Only 54 countries have a value in that last year. Renewable energy is therefore the limiting indicator for any analysis year.
+  
+- **Consistency:** No source contains country-year duplicate keys. The sources differ in structure, as OWID is long, UNDP is wide with over 1,000 columns, and the World Bank files have metadata lines. All of these sources mix aggregates with countries: over 1,200 OWID rows have no ISO-3 code, and the World Bank files contain over 250 entities including regional and income groups.
+  
+- **Integration feasibility:** All of the sources are joinable and complementary. They share the ISO-3 country code and calendar year as a common key, overlap across 1990-2023, and provide a different variable needed for our research questions. The assessment also showed what happened first: aggregates needed to be removed and the layouts had to be reshaped to a common long format. Those findings drove the cleaning steps below.
 
 
-### Post-integration
+### Post-integration assessment
 
-- **Accuracy:** All six indicators achieved a 100% source-to-integrated reconciliation match across 6,630 country-year records, with zero mismatches. One unusually high CO₂ per capita observation for Kuwait in 1991 was verified against the original OWID dataset and retained.
-- **Completeness:** The integrated dataset contains 5,189 records with complete values across all six indicators (78.27%). Missing values were preserved rather than imputed.
-- **Timeliness:** The integrated dataset covers 1990–2023. Renewable energy data ends in 2022, with limited coverage in that year, so RQ3 uses 2021.
-- **Consistency:** The integrated dataset contains 6,630 unique country-year records across 195 countries and 34 years, with zero duplicate country-year keys.
-- **Evidence of successful integration:** All six cleaned datasets were successfully integrated without introducing additional missing values or changing the corresponding cleaned source values.
+- **Accuracy:** We reconciled the indicators in the integrated table against its cleaned source table. All 6 indicators matched completely across the over 6,630 country-year records, with no mismatched rows, so the join did not alter the values. One unusually high CO2 per capita observation was flagged, traced back to the original OWID files, found to match source, and retained. See ['source_reconciliation.csv'](source_reconciliation.csv) and ['quality_flags.csv'](quality_flags.csv)
+  
+- **Completeness:** 78.29% (5,189 of 6,630 records) have values for all 6 indicators. Missing values were preserved rather than imputed, so the usable sample differs by research question, which we measured in the research question coverage output.
+  
+- **Timeliness:** The integrated dataset spans from 1990–2023. Renewable energy data ends in 2022, with limited coverage in that year, so RQ3 uses 2021 (see ['temporal_coverage.csv'](temporal_coverage.csv).
+  
+- **Consistency:** The table has 6.630 unique keys for country-year with 195 countries and 34 years, with no duplicates.
+  
+- **Evidence of successful integration:** Taken together, the results show that the claim that integration was reasonably successful is supported.
+1. The key structure is exactly what it should be: a complete 195 by 34 grid with no duplicates, so the join neither dropped nor rows multiplied.
+2. Reconciliation shows a perfect match for all 6 indicators, so no values changed
+3. Integration introduced no additional missing values, so all gaps in the final table were already present in the cleaned sources
+4. The singular outlier was traced to the source rather than to the join. [`scripts/integrate_data.py`](scripts/integrate_data.py) also does not run if any cleaned table is missing a key or has duplicates, so these properties are not just observed, but enforced.
 
-Supporting artifacts:
-- [Post-integration assessment summary](results/post_integration_quality/assessment_summary.md)
-- [Source-to-integrated reconciliation](results/post_integration_quality/source_reconciliation.csv)
-- [Indicator completeness](results/post_integration_quality/indicator_completeness.csv)
-- [Temporal coverage](results/post_integration_quality/temporal_coverage.csv)
-- [Quality flags](results/post_integration_quality/quality_flags.csv)
-- [Research question coverage](results/post_integration_quality/research_question_coverage.csv)
-- [Integration summary](results/integration/integration_summary.csv)
 
 ## Data cleaning
 
