@@ -155,19 +155,26 @@ Taken together, the three questions give a consistent picture. Richer, more deve
 *Draft outline (500–1000 words)*
 
 **Lessons learned**
-- Most of the work happens before analysis: every source had its own layout and country list.
-- Let the quality assessment drive cleaning; using UNDP as the country authority simplified everything.
-- Scripts that stop on duplicates or missing keys prevent silent errors; checksums make downloads verifiable.
-- Keeping missing values missing is honest but means choosing analysis years by coverage.
+
+Throughout this project, one of the most important lessons was understanding the importance of data preparation that precedes analysis. While we initially planned to look more at the relationship between carbon emissions, income, and human development, the majority of our responsibilities were more related to combining and then analyzing our datasets. We first focused on finding and acquiring the data, assessing whether it fit our needs, and cleaning it for analysis and integration. Especially when working with different sources, we found that we needed to adapt to and work with different identifiers and overall structures. It helped us look more at the data lifecycle applications and the significance of data curation. 
+
+Additionally, we noted how data quality assessments are integral to the success of the following data cleaning and integration steps. Instead of starting to immediately remove or modify missing/outlier observations, we also used our knowledge of data quality assessments to single out specific problems and find the most appropriate solution to deal with any abnormalities. To get through these challenges, UNDP's country identifiers were a great example of a reference for consistency. Since we decided to keep missing values instead of potentially inaccurately estimating them, we then had to consider these potential differences in data availability. 
+
+Finally, the most impactful lesson would be that of data reproducibility. Since we had separated our acquisition, cleaning, integration, and analysis process scripts, this helped us outline a clearer workflow that others can use to follow, repeat, and monitor potential errors. Since we used SHA-256 checksums and data quality checks, it also helped us improve our data consistency.
+
 
 **Future work**
-- Compare GDP and population across OWID and the World Bank as an accuracy check.
-- Use inflation- or PPP-adjusted GDP instead of current US dollars.
-- Add consumption-based emissions to see whether rich countries moved emissions abroad.
-- Extend renewable energy coverage past 2022 with another source.
-- Panel regression with country and year fixed effects.
-- Archive source snapshots with a DOI (e.g. Zenodo) for long-term reproducibility.
-- Validate ISO-3 codes against an official registry; consider SQLite for more indicators.
+
+In considering future work, we believe that there are several ways in which our project can be both improved and expanded on. Although we already had some checks implemented, we thought that our data quality assessment would be improved if we compared the GDP and population estimates used across the Our World in Data and World Bank databases for accuracy. Our current processes allowed for missing values and potential inconsistencies to be highlighted, but we believe that comparing the data among these resources would only further strengthen the data quality.
+
+Additionally, we can also improve the way that the project is framed, such as how we measured economic development. While we decided to focus on GDP per capita in current USD, we thought that the analysis and takeaway from the project could be more meaningful if we instead accounted for changes in purchasing power, by using purchasing power parity, or inflation, by using inflation-adjusted GDP. Making these adjustments provides a new perspective and can ideally reveal more meaningful comparisons from different countries and over time.
+
+We also hope to see more insight in terms of consumption-based carbon emissions, especially since this is a topic that is constantly highlighted in today's media and environmental concerns. While our current analysis shows us the total emissions produced, we believe that understanding the patterns and reasons behind those emissions can provide a more thorough understanding of the economic development and environmental impact. By consumption-based, it would show whether it's affected by importing/exporting as well.
+
+Since the renewable energy observations were limited to 2022, our research question also relied on older data, and we think that more recent data or other sources can help further strengthen observations and applications. And while we focused more on description and correlation, this does not establish causation, we think that future expansions can also dig deeper into causal relationships. 
+
+Finally, to improve the project organization and boost reproducibility, we hope to store our combined data in a database while keeping permanent copies of our original datasets on hand. This is so we can not only make our project easier to follow, but also verify and access it in the future.
+
 
 ## Challenges
 
