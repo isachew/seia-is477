@@ -19,3 +19,19 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+---
+
+Data license
+
+The cleaned and integrated datasets created by this project (data/cleaned/ and
+data/integrated/) are licensed under the Creative Commons Attribution 4.0
+International License (CC BY 4.0): https://creativecommons.org/licenses/by/4.0/
+
+When reusing them, credit this project and the original data providers:
+Our World in Data (Global Carbon Budget), the UNDP Human Development Report
+Office and the World Bank.
+
+The raw source files in data/raw/ are not relicensed. They remain under their
+original terms: Our World in Data (CC BY 4.0), UNDP Human Development Reports
+(CC BY 3.0 IGO) and World Bank World Development Indicators (CC BY 4.0).
