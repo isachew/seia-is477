@@ -16,7 +16,7 @@ A reproducible country-year dataset (195 countries, 1990–2023) that integrates
 | Ean Kim | Drafted and revised the [project plan](ProjectPlan.md); wrote the documentation, timeline and plan-change sections of the [status report](StatusReport.md); wrote the analysis step ([`scripts/analyze_data.py`](scripts/analyze_data.py)) and its visualizations; added the analysis step to the workflow; wrote the Summary, Findings, and References sections of this report; initial README structure |
 | Isa Chew | Created and coordinated the repository, organized the status report and updated the timeline. Wrote lessons learned, future work and challenges section.
 | Sarah Tzong | Data acquisition, SHA-256 verification, pre- and post-integration quality assessments, cleaning, integration and workflow orchestration; Data quality and Data cleaning sections; reproducibility testing |
-| Abigail Matern | License and terms-of-use review, data dictionary and schema.org metadata; Data profile section and LICENSE. *(draft, Abigail to confirm)* |
+| Abigail Matern |  Data profile section, data quality section, data cleaning section. |
 
 ## Summary
 
@@ -38,10 +38,16 @@ The project delivers a reusable integrated dataset with a data dictionary and ma
 
 ## Data profile
 
-*Draft outline (max 2000 words)*
-
 ### Data lifecycle and organization
-- Relate the project to the DataONE lifecycle: Plan → Collect → Assure → Describe → Preserve → Integrate → Analyze, with one script and one output folder per stage.
+We organized this project around the DataONE lifecycle: Plan → Collect → Assure → Describe → Preserve → Integrate → Analyze, with one script and one output folder per stage.
+
+1. Plan: We determined the research questions, datasets, roles, and time frames
+   - Found in the project plan and status report
+2. Collect: We used 6 source files and stored them unchanged
+   - Found in scripts/acquire_data.py then to data/raw/
+3. Assure: We verified the integrity of the files, assessed their quality, then cleaned data
+   - Found in scripts/verify_raw_data.py, scripts/assess_data
+
 - Storage: tabular CSV files (flat-file model, not a database) because every source reduces to one country-year unit. Folders: `data/raw/` (unchanged), `data/cleaned/`, `data/integrated/`, `scripts/`, `results/`, `docs/`.
 
 ### Dataset 1: Our World in Data, CO₂ and Greenhouse Gas Emissions
