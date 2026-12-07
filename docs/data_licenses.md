@@ -43,7 +43,7 @@ The integrated dataset combines information from all three providers. The projec
 
 Project modifications include variable selection, country-code standardization, data restructuring, filtering and integration using country-year identifiers. Missing observations are preserved rather than replaced with estimated values.
 
-Reuse of the raw, cleaned and integrated datasets remains subject to the applicable source-specific licensing and attribution requirements. No blanket license is assigned to third-party data.
+The cleaned and integrated datasets created by this project are licensed under the Creative Commons Attribution 4.0 International License (CC BY 4.0), as stated in the project [LICENSE](../LICENSE). The raw source files in `data/raw/` are not relicensed and remain subject to their original source-specific licensing and attribution requirements.
 
 ## 5. Ethical Data Handling
 
