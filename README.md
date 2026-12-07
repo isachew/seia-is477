@@ -62,7 +62,7 @@ The project delivers a reusable integrated dataset with a data dictionary and ma
 ### Ethical and legal constraints
 - Country-level aggregate statistics only; no personal data.
 - Source datasets are subject to the applicable licensing and attribution requirements of OWID, UNDP, the World Bank and their underlying data providers.
-- Original project software is distributed under the [MIT License](LICENSE). The raw, cleaned and integrated datasets remain subject to their respective source-specific licensing requirements. No blanket license is assigned to third-party data. Additional details are provided in [data_licenses.md](docs/data_licenses.md).
+- Original project software is distributed under the [MIT License](LICENSE). The cleaned and integrated datasets created by this project ([`data/cleaned/`](data/cleaned/), [`data/integrated/`](data/integrated/)) are licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) with attribution to the original providers; see [`LICENSE`](LICENSE). The raw files in [`data/raw/`](data/raw/) are not relicensed and remain under their original terms. Additional details are provided in [data_licenses.md](docs/data_licenses.md).
 
 - GDP is in current US dollars; no causal claims.
 
