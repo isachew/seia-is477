@@ -44,33 +44,75 @@ We organized this project around the DataONE lifecycle: Plan → Collect → Ass
 1. Plan: We determined the research questions, datasets, roles, and time frames
    - Found in the project plan and status report
 2. Collect: We used 6 source files and stored them unchanged
-   - Found in ['scripts/acquire_data.py'](scripts/acquire_data.py) then to ['data/raw/'](data/raw/)
+   - Found in ['scripts/acquire_data.py'](scripts/acquire_data.py) --> ['data/raw/'](data/raw/)
 3. Assure: We verified the integrity of the files, assessed their quality, then cleaned data
-   - Found in scripts/verify_raw_data.py, scripts/assess_data
+   - Found in ['scripts/verify_raw_data.py'](scripts/verify_raw_data.py), ['scripts/assess_data'](scripts/assess_data), --> ['results/pre_integration_quality/'](results/pre_integration_quality/), ['scripts/clean_data.py'](scripts/clean_data.py) --> ['data/cleaned/'](data/cleaned/), ['results/cleaned/'](results/cleaned/)
+4. Describe: We documented variables, sources, and licensing
+   - Found in the ['docs/data_dictionary.md'](docs/data_dictionary.md), schema.org metadata,['docs/data_licenses.md'](docs/data_licenses.md)
+5. Preserve: We kept the raw snapshots, checksums, licenses, and a release tag
+   - Found in ['docs/raw_data_sha256.csv'](docs/raw_data_sha256.csv), ['LICENSE'](LICENSE), ['final-project'](final-project) release
+6. Integrate: We joined 6 cleaned indicator tables on (iso3, year)
+   - Found in ['scripts/integrate_data.py'](scripts/integrate_data.py) --> ['data/integrated/'](data/integrated/)
+7. Analyze: We produced descriptive results and charts
+   - Found in ['scripts/analyze_data.py'](scripts/analyze_data.py) --> ['results/analysis/'](results/analysis/)
 
-- Storage: tabular CSV files (flat-file model, not a database) because every source reduces to one country-year unit. Folders: `data/raw/` (unchanged), `data/cleaned/`, `data/integrated/`, `scripts/`, `results/`, `docs/`.
+- Storage: The data is stored as flat CSV files rather than in a database. Every source reduces to the same observation unit, a country in a year, so one rectangular table per indicator is enough, and CSV files can be read by any tool, diffed in Git and archived easily. The repository is organized by stage:
+- Folders: `data/raw/`: the 6 original files, never modified
+- `data/cleaned/`: 6 cleaned long-format tables, one per indicator
+- `data/integrated/`: the final country-year panel
+- `scripts/`: 1 script per workflow step plus the orchestrator
+- `results/`: quality, cleaning and analysis outputs, one subfolder per stage
+- `docs/`: data dictionary, licensing and source documentation, and the checksum manifest
+
+The raw files are committed directly to the repository.
+
+### Source datasets
+We used 3 providers, 6 files in total. All 6 are non-trivial in size (thousands of rows each) and were accessed on November 15 2026. 
 
 ### Dataset 1: Our World in Data, CO₂ and Greenhouse Gas Emissions
-- File: [`data/raw/owid-co2-data.csv`](data/raw/owid-co2-data.csv). Long format, 56,269 rows × 79 columns, 1750–2025, 259 entities.
-- We use `co2_per_capita` (tonnes per person). Includes regions without ISO codes (1,217 rows in 1990–2023). Outcome variable for all three RQs.
+- File: [`data/raw/owid-co2-data.csv`](data/raw/owid-co2-data.csv).
+- Structure: Long format, one row per entity per year with 56,269 rows × 79 columns, 1750–2025, 259 entities.
+- Content: emissions, energy and related variables, compiled mainly from the Global Carbon Budget with processing by OWID. We use 1 variable, `co2_per_capita` (tonnes per person). Includes regions without ISO codes (1,217 rows in 1990–2023).
+- Relevance: `co2_per_capita` is the outcome variable for all three RQs
 
 ### Dataset 2: UNDP Human Development Reports, Composite Indices Time Series
-- File: [`data/raw/HDR25_Composite_indices_complete_time_series.csv`](data/raw/HDR25_Composite_indices_complete_time_series.csv). Wide format, 206 rows × 1,112 columns (`hdi_1990` … `hdi_2023`). Downloaded manually.
-- Replaced the statistical annex, which lacked annual values. Defines the 195-country list and the very-high-HDI group (HDI ≥ 0.800) for RQ2.
+- File: [`data/raw/HDR25_Composite_indices_complete_time_series.csv`](data/raw/HDR25_Composite_indices_complete_time_series.csv).
+- Structure: Wide format, 1 row per country or group and 1 column per indicator-year. 206 rows × 1,112 columns (`hdi_1990` … `hdi_2023`). Downloaded manually. Of these rows, 195 are countries
+- Content: the Human Development Index (HDI), which is a 0-1 composite of education, health and living standards. We only used the annual HDI columns spanning from 1990-2023.
+- Characteristics: File needs to be downloaded manually. We switched from the HDR stats annex, which does not provide values annually. This is the only source that covers HDI year by year.
+- Relevance: This supplies us the human development measure for RQ1 and defines the very-high-HDI group (HDI ≥ 0.800) for RQ2. The 195 country codes serve as a standard country list for the entire project.
 
 ### Dataset 3: World Bank, World Development Indicators
-- Files: [`gdp_per_capita.csv`](data/raw/gdp_per_capita.csv), [`urban_population.csv`](data/raw/urban_population.csv), [`industry_including_construction.csv`](data/raw/industry_including_construction.csv), [`renewable_energy_consumption.csv`](data/raw/renewable_energy_consumption.csv). Each: 4 metadata lines, then 266 rows (countries and aggregates) × one column per year.
-- Indicators: `NY.GDP.PCAP.CD`, `SP.URB.TOTL.IN.ZS`, `NV.IND.TOTL.ZS`, `EG.FEC.RNEW.ZS`. GDP is the income measure (RQ1, RQ3); the other three explain differences in RQ3.
+- Files: [`gdp_per_capita.csv`](data/raw/gdp_per_capita.csv), [`urban_population.csv`](data/raw/urban_population.csv), [`industry_including_construction.csv`](data/raw/industry_including_construction.csv), [`renewable_energy_consumption.csv`](data/raw/renewable_energy_consumption.csv). All can be found in ['data/raw/'](data/raw/)
+- Structure: each file begins with 4 metadata lines, then 266 rows (countries and income group aggregates) and one column a year.
+- Content: 4 indicators:
+  1. GDP/capita, `NY.GDP.PCAP.CD`, current US dollars used for income measure (RQ1, 3)
+  2. Urban population, `SP.URB.TOTL.IN.ZS`, % of total population used for an explanatory factor (RQ3)
+  3. Industry, including construction and value added, `NV.IND.TOTL.ZS`, % of GDP used as an explanatory factor (RQ3)
+  4. Renewable energy consumption, `EG.FEC.RNEW.ZS`, % of total final energy consumption used also for an explanatory factor (RQ3)
+-Characteristics: the series of renewable energy series ends in 2022, and the industry share has the most gaps (see Data quality below).
+
+### How the dataset relates to our questions:
+The first research question relates the emissions (OWID) to the income (World Bank GDP/capita) and human development (UNDP HDI). The second question combines the emissions and HDI to see if very-high-HDI countries have lowered emissions while development continued. The third questions asks if industry share, urbanization, and renewable energy share (World Bank) explain emission differences between countries with smaller income. No single source alone is able to answer these questions, but all 3 share the ISO-3 country code and calendar year, which makes a genuine join able to occur. 
 
 ### Integrated dataset
-- [`data/integrated/country_year_integrated.csv`](data/integrated/country_year_integrated.csv): 6,630 rows (195 countries × 34 years), key (`iso3`, `year`), 8 columns. See the [data dictionary](docs/data_dictionary.md).
+[`data/integrated/country_year_integrated.csv`](data/integrated/country_year_integrated.csv) contains 6,630 rows (195 countries × 34 years, 1990-2023), and 8 columns: the composite key 'iso3' and 'year', plus 'hdi', 'co2_per_capita', 'gdp_per_capita', 'urban_population_pct', 'industry_share_pct' and 'renewable_energy_pct'. Every country-year has their own town, even where there are missing indicators. Missing values are bland cells. See the [data dictionary](docs/data_dictionary.md).
 
 ### Ethical and legal constraints
-- Country-level aggregate statistics only; no personal data.
-- Source datasets are subject to the applicable licensing and attribution requirements of OWID, UNDP, the World Bank and their underlying data providers.
-- Original project software is distributed under the [MIT License](LICENSE). The cleaned and integrated datasets created by this project ([`data/cleaned/`](data/cleaned/), [`data/integrated/`](data/integrated/)) are licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) with attribution to the original providers; see [`LICENSE`](LICENSE). The raw files in [`data/raw/`](data/raw/) are not relicensed and remain under their original terms. Additional details are provided in [data_licenses.md](docs/data_licenses.md).
+-Personal data: All data are aggregated by country-level statistics. They have no individual-level records and no personally identifiable information, so no consent or privacy concerns arise.
+-Licenses and terms of use: We reviewed the terms for the sources before redistributing any file. They are documented in full in ['docs/data_licenses.md'](docs/data_licenses.md)
 
-- GDP is in current US dollars; no causal claims.
+- Dataset 1: OWID CO2 was licensed by CC BY 4.0. The main obligations were to attribute OWID and the Global Carbon Project. Data from outside providers inside the file are under the original providers' terms.
+- Dataset 2: UNDP HDR 2025 time series was licensed by CC BY 3.0 IGO and UNDP terms of use. The main obligations were to attribute UNDP and identify modifications to comply with UNDP's published terms
+- Dataset 3: World Bank WDI was licensed by CC BY 4.0 and World Bank dataset terms. The main obligations are to the World Bank and any other restriction in an indicator's metadata applies still.
+
+We addressed the constraints as follows:
+- Attribution: Every source is cited in References below and attribution is repeated in the license files.
+- Redistribution: The raw files are committed to the GitHub unchanged and are not relicensed. They remain under the original terms, confirming the UNDP file could be redistributed was the longest of the license checks.
+- Modifications: The cleaned and integrated datasets are derived works. We identify modifications (variable selection, standardizing country-codes, reshaping, filtering, and joining, preserving missing values) and license these derived dataset under CC BY 4.0, attributing to the original providers (see 'LICENSE'). The license does not override the terms of the data or of outside packages.
+
+Interpretation constraints: GDP/capita is in current USD, not adjusted for purchasing power or inflation, so comparisons across years and countries are limited. The analysis is descriptive and observational. 
+
 
 ## Data quality
 
