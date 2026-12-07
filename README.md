@@ -14,7 +14,7 @@ A reproducible country-year dataset (195 countries, 1990–2023) that integrates
 | Member | Contributions |
 |---|---|
 | Ean Kim | Drafted and revised the [project plan](ProjectPlan.md); wrote the documentation, timeline and plan-change sections of the [status report](StatusReport.md); wrote the analysis step ([`scripts/analyze_data.py`](scripts/analyze_data.py)) and its visualizations; added the analysis step to the workflow; wrote the Summary, Findings, Reproducing and References sections of this report; reproducibility testing |
-| Isa Chew | Created and coordinated the repository; organized the status report and updated the timeline; Future work and Challenges sections; GitHub releases. *(draft, Isa to confirm)* |
+| Isa Chew | Created and coordinated the repository, organized the status report and updated the timeline. Wrote lessons learned, future work and challenges section.
 | Sarah Tzong | Data acquisition, SHA-256 verification, pre- and post-integration quality assessments, cleaning, integration and workflow orchestration; Data quality and Data cleaning sections; reproducibility testing |
 | Abigail Matern | License and terms-of-use review, data dictionary and schema.org metadata; Data profile section and LICENSE. *(draft, Abigail to confirm)* |
 
@@ -152,8 +152,6 @@ Taken together, the three questions give a consistent picture. Richer, more deve
 
 ## Future work
 
-*Draft outline (500–1000 words)*
-
 **Lessons learned**
 
 Throughout this project, one of the most important lessons was understanding the importance of data preparation that precedes analysis. While we initially planned to look more at the relationship between carbon emissions, income, and human development, the majority of our responsibilities were more related to combining and then analyzing our datasets. We first focused on finding and acquiring the data, assessing whether it fit our needs, and cleaning it for analysis and integration. Especially when working with different sources, we found that we needed to adapt to and work with different identifiers and overall structures. It helped us look more at the data lifecycle applications and the significance of data curation. 
@@ -163,9 +161,9 @@ Additionally, we noted how data quality assessments are integral to the success 
 Finally, the most impactful lesson would be that of data reproducibility. Since we had separated our acquisition, cleaning, integration, and analysis process scripts, this helped us outline a clearer workflow that others can use to follow, repeat, and monitor potential errors. Since we used SHA-256 checksums and data quality checks, it also helped us improve our data consistency.
 
 
-**Future work**
+**Future improvements**
 
-In considering future work, we believe that there are several ways in which our project can be both improved and expanded on. Although we already had some checks implemented, we thought that our data quality assessment would be improved if we compared the GDP and population estimates used across the Our World in Data and World Bank databases for accuracy. Our current processes allowed for missing values and potential inconsistencies to be highlighted, but we believe that comparing the data among these resources would only further strengthen the data quality.
+In considering future improvements, we believe that there are several ways in which our project can be both improved and expanded on. Although we already had some checks implemented, we thought that our data quality assessment would be improved if we compared the GDP and population estimates used across the Our World in Data and World Bank databases for accuracy. Our current processes allowed for missing values and potential inconsistencies to be highlighted, but we believe that comparing the data among these resources would only further strengthen the data quality.
 
 Additionally, we can also improve the way that the project is framed, such as how we measured economic development. While we decided to focus on GDP per capita in current USD, we thought that the analysis and takeaway from the project could be more meaningful if we instead accounted for changes in purchasing power, by using purchasing power parity, or inflation, by using inflation-adjusted GDP. Making these adjustments provides a new perspective and can ideally reveal more meaningful comparisons from different countries and over time.
 
@@ -178,19 +176,17 @@ Finally, to improve the project organization and boost reproducibility, we hope 
 
 ## Challenges
 
-*Draft outline (500 words)*
+After reflecting on our project, we would consider one of the main challenges to be related to the start of the project, with the acquisition of relevant datasets and information that can answer our research questions. The original UNDP Human Development Report that we planned on using did not have the HDI observations that we needed for our analysis, and because of this, we instead had to adjust our plans and use the complete UNDP Composite Indices Time Series instead. Since we had to download this manually, it added potential barriers to reproducibility, but we proactively prepared for that by keeping the original data and using SHA-256 checksums to monitor whether the files were unchanged. 
 
-- **Complete HDI data:** the HDR statistical annex lacked annual values; switched to the complete time series, which has to be downloaded by hand and is checked with SHA-256.
-- **Countries vs aggregates:** all sources mix in regions and income groups (1,217 OWID rows without codes, 266 World Bank entities); solved by using UNDP's 195 country codes.
-- **Different layouts:** long OWID file, 1,100+ column UNDP file, World Bank files with metadata lines.
-- **Missing and late data:** industry share 13.54% missing; renewable energy ends in 2022; chose not to estimate.
-- **Extreme value:** Kuwait 1991 traced back to the raw file and kept.
-- **Licensing:** confirming terms took longer than planned, especially redistributing the UNDP file.
-- **Reproducibility:** relative paths, committed data, declared dependencies, fresh-clone testing.
-- **Schedule:** acquisition through integration ran about a week late; tasks were reassigned in the status report.
-- **Software dependencies:** Initial testing in a fresh Python environment revealed that SciPy was missing from the declared dependencies. Although the workflow ran successfully in the original development environment, Spearman correlation calculations failed in the new environment. Adding SciPy to `requirements.txt` resolved the issue and allowed the complete workflow to run successfully.
-- **Reproducible data acquisition:** Source datasets may change when providers publish updated versions. To preserve the original analysis, the acquisition workflow retrieves missing datasets from a fixed GitHub commit and verifies them against a permanent SHA-256 checksum manifest. Updated source downloads are stored separately from the original snapshots.
+Once we were assessing the data quality and integration, we also faced challenges in terms of discrepancies between the country identifiers and other layout/formatting differences between the different data sources. To mitigate these issues, we decided to standardize the datasets and have a more consistent format by matching observations with different sources and using the UNDP country codes. 
 
+As mentioned previously, missing data and potential outlier observations were not unexpected, but they did create a challenge in how to deal with them in our analysis. There were significant amounts of missing data, with an approximate missing industry share of 13.54%, and time range differences as well. Once again, we decided to keep the missing observations instead of making estimated assumptions and potentially using incorrect information. We also noted an extreme CO2 emissions observation, but we decided to keep the observation instead of immediately removing it, since its unique nature didn't necessarily make it incorrect. 
+
+To support reproducibility, we performed various tests in a new Python environment, and we actually found that SciPy was missing from the declared dependencies. This ended up preventing the completeness of the project and interrupted calculations, therefore affecting the reproducibility. After discovering this issue, we added SciPy to requirements.txt and continued testing. Since the datasets we used could also potentially change, we also had our acquisition workflow use the original datasets and verify sameness with checksums. 
+
+We also had to ensure licensing readiness. After finding data from all different sources and organizations, we then had to assess their licensing and redistribution restrictions and availability to make sure we could appropriately use them in our public repository.  
+
+Lastly, we also had a challenge with the project coordination and timing of the project. While our timeline ended up allocating more time than originally expected, which led to adjusted projected dates and responsibilities, we were able to consider how this could be planned better in the future.
 
 
 ## Reproducing
