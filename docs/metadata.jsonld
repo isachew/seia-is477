@@ -5,6 +5,18 @@
   "name": "Income, Human Development, and Carbon Emissions",
   "description": "An integrated country-year dataset examining relationships among GDP per capita, human development, CO2 emissions, urbanization, industry share of GDP, and renewable energy consumption across 195 countries from 1990 to 2023.",
   "url": "https://github.com/isachew/seia-is477",
+  "creator": [
+    {"@type": "Person", "name": "Ean Kim", "url": "https://github.com/eankim09"},
+    {"@type": "Person", "name": "Isa Chew", "url": "https://github.com/isachew"},
+    {"@type": "Person", "name": "Sarah Tzong", "url": "https://github.com/sarahtzong"},
+    {"@type": "Person", "name": "Abigail Matern", "url": "https://github.com/aematern"}
+  ],
+  "contactPoint": {
+    "@type": "ContactPoint",
+    "name": "Ean Kim",
+    "contactType": "Project contact",
+    "url": "https://github.com/isachew/seia-is477/issues"
+  },
   "identifier": "https://github.com/isachew/seia-is477/blob/main/data/integrated/country_year_integrated.csv",
   "temporalCoverage": "1990/2023",
   "version": "1.0",
