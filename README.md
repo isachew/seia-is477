@@ -57,6 +57,7 @@ We organized this project around the DataONE lifecycle: Plan → Collect → Ass
    - Found in ['scripts/analyze_data.py'](scripts/analyze_data.py) --> ['results/analysis/'](results/analysis/)
 
 Storage: The data is stored as flat CSV files rather than in a database. Every source reduces to the same observation unit, a country in a year, so one rectangular table per indicator is enough, and CSV files can be read by any tool, diffed in Git and archived easily. The repository is organized by stage:
+
 Folders: 
 - `data/raw/`: the 6 original files, never modified
 - `data/cleaned/`: 6 cleaned long-format tables, one per indicator
@@ -86,12 +87,13 @@ We used 3 providers, 6 files in total. All 6 are non-trivial in size (thousands 
 ### Dataset 3: World Bank, World Development Indicators
 - Files: [`gdp_per_capita.csv`](data/raw/gdp_per_capita.csv), [`urban_population.csv`](data/raw/urban_population.csv), [`industry_including_construction.csv`](data/raw/industry_including_construction.csv), [`renewable_energy_consumption.csv`](data/raw/renewable_energy_consumption.csv). All can be found in ['data/raw/'](data/raw/)
 - Structure: each file begins with 4 metadata lines, then 266 rows (countries and income group aggregates) and one column a year.
-- Content: 4 indicators:
+- Content: 4 indicators
   1. GDP/capita, `NY.GDP.PCAP.CD`, current US dollars used for income measure (RQ1, 3)
   2. Urban population, `SP.URB.TOTL.IN.ZS`, % of total population used for an explanatory factor (RQ3)
   3. Industry, including construction and value added, `NV.IND.TOTL.ZS`, % of GDP used as an explanatory factor (RQ3)
   4. Renewable energy consumption, `EG.FEC.RNEW.ZS`, % of total final energy consumption used also for an explanatory factor (RQ3)
--Characteristics: the series of renewable energy series ends in 2022, and the industry share has the most gaps (see Data quality below).
+
+Characteristics: the series of renewable energy series ends in 2022, and the industry share has the most gaps (see Data quality below).
 
 ### How the dataset relates to our questions:
 The first research question relates the emissions (OWID) to the income (World Bank GDP/capita) and human development (UNDP HDI). The second question combines the emissions and HDI to see if very-high-HDI countries have lowered emissions while development continued. The third questions asks if industry share, urbanization, and renewable energy share (World Bank) explain emission differences between countries with smaller income. No single source alone is able to answer these questions, but all 3 share the ISO-3 country code and calendar year, which makes a genuine join able to occur. 
