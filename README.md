@@ -149,7 +149,7 @@ The assessment was run on raw files that are unmodified, restricted to 1990-2023
   
 - **Consistency:** The table has 6.630 unique keys for country-year with 195 countries and 34 years, with no duplicates.
   
-- **Evidence of successful integration:** Taken together, the results show that the claim that integration was reasonably successful is supported.
+**Evidence of successful integration:** Taken together, the results show that the claim that integration was reasonably successful is supported.
 1. The key structure is exactly what it should be: a complete 195 by 34 grid with no duplicates, so the join neither dropped nor rows multiplied.
 2. Reconciliation shows a perfect match for all 6 indicators, so no values changed
 3. Integration introduced no additional missing values, so all gaps in the final table were already present in the cleaned sources
