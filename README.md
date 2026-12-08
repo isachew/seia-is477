@@ -85,7 +85,8 @@ We used 3 providers, 6 files in total. All 6 are non-trivial in size (thousands 
 - Relevance: This supplies us the human development measure for RQ1 and defines the very-high-HDI group (HDI ≥ 0.800) for RQ2. The 195 country codes serve as a standard country list for the entire project.
 
 ### Dataset 3: World Bank, World Development Indicators
-- Files: [`gdp_per_capita.csv`](data/raw/gdp_per_capita.csv), [`urban_population.csv`](data/raw/urban_population.csv), [`industry_including_construction.csv`](data/raw/industry_including_construction.csv), [`renewable_energy_consumption.csv`](data/raw/renewable_energy_consumption.csv). All can be found in ['data/raw/'](data/raw/)
+- Files: [`gdp_per_capita.csv`](data/raw/gdp_per_capita.csv), [`urban_population.csv`](data/raw/urban_population.csv), [`industry_including_construction.csv`](data/raw/industry_including_construction.csv), [`renewable_energy_consumption.csv`](data/raw/renewable_energy_consumption.csv).
+All can be found in ['data/raw/'](data/raw/)
 - Structure: each file begins with 4 metadata lines, then 266 rows (countries and income group aggregates) and one column a year.
 - Content: 4 indicators
   1. GDP/capita, `NY.GDP.PCAP.CD`, current US dollars used for income measure (RQ1, 3)
@@ -102,8 +103,9 @@ The first research question relates the emissions (OWID) to the income (World Ba
 [`data/integrated/country_year_integrated.csv`](data/integrated/country_year_integrated.csv) contains 6,630 rows (195 countries × 34 years, 1990-2023), and 8 columns: the composite key 'iso3' and 'year', plus 'hdi', 'co2_per_capita', 'gdp_per_capita', 'urban_population_pct', 'industry_share_pct' and 'renewable_energy_pct'. Every country-year has their own town, even where there are missing indicators. Missing values are bland cells. See the [data dictionary](docs/data_dictionary.md).
 
 ### Ethical and legal constraints
--Personal data: All data are aggregated by country-level statistics. They have no individual-level records and no personally identifiable information, so no consent or privacy concerns arise.
--Licenses and terms of use: We reviewed the terms for the sources before redistributing any file. They are documented in full in ['docs/data_licenses.md'](docs/data_licenses.md)
+Personal data: All data are aggregated by country-level statistics. They have no individual-level records and no personally identifiable information, so no consent or privacy concerns arise.
+
+Licenses and terms of use: We reviewed the terms for the sources before redistributing any file. They are documented in full in ['docs/data_licenses.md'](docs/data_licenses.md)
 
 - Dataset 1: OWID CO2 was licensed by CC BY 4.0. The main obligations were to attribute OWID and the Global Carbon Project. Data from outside providers inside the file are under the original providers' terms.
 - Dataset 2: UNDP HDR 2025 time series was licensed by CC BY 3.0 IGO and UNDP terms of use. The main obligations were to attribute UNDP and identify modifications to comply with UNDP's published terms
