@@ -44,17 +44,17 @@ We organized this project around the DataONE lifecycle: Plan → Collect → Ass
 1. Plan: We determined the research questions, datasets, roles, and time frames
    - Found in the project plan and status report
 2. Collect: We used 6 source files and stored them unchanged
-   - Found in ['scripts/acquire_data.py'](scripts/acquire_data.py) --> ['data/raw/'](data/raw/)
+   - Found in ['scripts/acquire_data.py'](scripts/acquire_data.py) → ['data/raw/'](data/raw/)
 3. Assure: We verified the integrity of the files, assessed their quality, then cleaned data
-   - Found in ['scripts/verify_raw_data.py'](scripts/verify_raw_data.py), ['scripts/assess_data'](scripts/assess_data), --> ['results/pre_integration_quality/'](results/pre_integration_quality/), ['scripts/clean_data.py'](scripts/clean_data.py) --> ['data/cleaned/'](data/cleaned/), ['results/cleaned/'](results/cleaned/)
+   - Found in ['scripts/verify_raw_data.py'](scripts/verify_raw_data.py), ['scripts/assess_data'](scripts/assess_data), → ['results/pre_integration_quality/'](results/pre_integration_quality/), ['scripts/clean_data.py'](scripts/clean_data.py) → ['data/cleaned/'](data/cleaned/), ['results/cleaned/'](results/cleaned/)
 4. Describe: We documented variables, sources, and licensing
    - Found in the ['docs/data_dictionary.md'](docs/data_dictionary.md), schema.org metadata,['docs/data_licenses.md'](docs/data_licenses.md)
 5. Preserve: We kept the raw snapshots, checksums, licenses, and a release tag
    - Found in ['docs/raw_data_sha256.csv'](docs/raw_data_sha256.csv), ['LICENSE'](LICENSE), ['final-project'](final-project) release
 6. Integrate: We joined 6 cleaned indicator tables on (iso3, year)
-   - Found in ['scripts/integrate_data.py'](scripts/integrate_data.py) --> ['data/integrated/'](data/integrated/)
+   - Found in ['scripts/integrate_data.py'](scripts/integrate_data.py) → ['data/integrated/'](data/integrated/)
 7. Analyze: We produced descriptive results and charts
-   - Found in ['scripts/analyze_data.py'](scripts/analyze_data.py) --> ['results/analysis/'](results/analysis/)
+   - Found in ['scripts/analyze_data.py'](scripts/analyze_data.py) → ['results/analysis/'](results/analysis/)
 
 Storage: The data is stored as flat CSV files rather than in a database. Every source reduces to the same observation unit, a country in a year, so one rectangular table per indicator is enough, and CSV files can be read by any tool, diffed in Git and archived easily. The repository is organized by stage:
 
