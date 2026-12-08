@@ -56,8 +56,9 @@ We organized this project around the DataONE lifecycle: Plan → Collect → Ass
 7. Analyze: We produced descriptive results and charts
    - Found in ['scripts/analyze_data.py'](scripts/analyze_data.py) --> ['results/analysis/'](results/analysis/)
 
-- Storage: The data is stored as flat CSV files rather than in a database. Every source reduces to the same observation unit, a country in a year, so one rectangular table per indicator is enough, and CSV files can be read by any tool, diffed in Git and archived easily. The repository is organized by stage:
-- Folders: `data/raw/`: the 6 original files, never modified
+Storage: The data is stored as flat CSV files rather than in a database. Every source reduces to the same observation unit, a country in a year, so one rectangular table per indicator is enough, and CSV files can be read by any tool, diffed in Git and archived easily. The repository is organized by stage:
+Folders: 
+- `data/raw/`: the 6 original files, never modified
 - `data/cleaned/`: 6 cleaned long-format tables, one per indicator
 - `data/integrated/`: the final country-year panel
 - `scripts/`: 1 script per workflow step plus the orchestrator
