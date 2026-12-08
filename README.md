@@ -13,9 +13,9 @@ A reproducible country-year dataset (195 countries, 1990–2023) that integrates
 
 | Member | Contributions |
 |---|---|
-| Ean Kim | Drafted and revised the [project plan](ProjectPlan.md); wrote the documentation, timeline and plan-change sections of the [status report](StatusReport.md); wrote the analysis step ([`scripts/analyze_data.py`](scripts/analyze_data.py)) and its visualizations; added the analysis step to the workflow; wrote the Summary, Findings, and References sections of this report; initial README structure |
+| Ean Kim | Drafted and revised the [project plan](ProjectPlan.md); wrote the documentation, timeline and plan-change sections of the [status report](StatusReport.md); wrote the analysis step ([`scripts/analyze_data.py`](scripts/analyze_data.py)) and its visualizations; added the analysis step to the workflow; wrote the Summary, Findings, and References sections of this report; initial README structure; data integration subsection; data license and metadata contact/creator updates |
 | Isa Chew | Created and coordinated the repository, organized the status report and updated the timeline. Wrote lessons learned, future work and challenges section. Contributed to data cleaning section.
-| Sarah Tzong | Data acquisition, SHA-256 verification, pre- and post-integration quality assessments, cleaning, integration and workflow orchestration; reproducibility testing |
+| Sarah Tzong | Data acquisition, SHA-256 verification and checksum manifest, pre- and post-integration quality assessments (including source-to-integrated reconciliation), cleaning, integration and workflow orchestration; LICENSE, data licensing documentation, data dictionary and metadata updates; Reproducing section; reproducibility testing |
 | Abigail Matern |  Data profile section and data quality section |
 
 ## Summary
@@ -44,17 +44,17 @@ We organized this project around the DataONE lifecycle: Plan → Collect → Ass
 1. Plan: We determined the research questions, datasets, roles, and time frames
    - Found in the project plan and status report
 2. Collect: We used 6 source files and stored them unchanged
-   - Found in ['scripts/acquire_data.py'](scripts/acquire_data.py) → ['data/raw/'](data/raw/)
+   - Found in [`scripts/acquire_data.py`](scripts/acquire_data.py) → [`data/raw/`](data/raw/)
 3. Assure: We verified the integrity of the files, assessed their quality, then cleaned data
-   - Found in ['scripts/verify_raw_data.py'](scripts/verify_raw_data.py), ['scripts/assess_data'](scripts/assess_data), → ['results/pre_integration_quality/'](results/pre_integration_quality/), ['scripts/clean_data.py'](scripts/clean_data.py) → ['data/cleaned/'](data/cleaned/), ['results/cleaned/'](results/cleaned/)
+   - Found in [`scripts/verify_raw_data.py`](scripts/verify_raw_data.py), [`scripts/assess_data_quality.py`](scripts/assess_data_quality.py), → [`results/pre_integration_quality/`](results/pre_integration_quality/), [`scripts/clean_data.py`](scripts/clean_data.py) → [`data/cleaned/`](data/cleaned/), [`results/cleaning/`](results/cleaning/)
 4. Describe: We documented variables, sources, and licensing
-   - Found in the ['docs/data_dictionary.md'](docs/data_dictionary.md), schema.org metadata,['docs/data_licenses.md'](docs/data_licenses.md)
+   - Found in the [`docs/data_dictionary.md`](docs/data_dictionary.md), schema.org metadata,[`docs/data_licenses.md`](docs/data_licenses.md)
 5. Preserve: We kept the raw snapshots, checksums, licenses, and a release tag
-   - Found in ['docs/raw_data_sha256.csv'](docs/raw_data_sha256.csv), ['LICENSE'](LICENSE), ['final-project'](final-project) release
+   - Found in [`docs/raw_data_sha256.csv`](docs/raw_data_sha256.csv), [`LICENSE`](LICENSE), `final-project` release
 6. Integrate: We joined 6 cleaned indicator tables on (iso3, year)
-   - Found in ['scripts/integrate_data.py'](scripts/integrate_data.py) → ['data/integrated/'](data/integrated/)
+   - Found in [`scripts/integrate_data.py`](scripts/integrate_data.py) → [`data/integrated/`](data/integrated/)
 7. Analyze: We produced descriptive results and charts
-   - Found in ['scripts/analyze_data.py'](scripts/analyze_data.py) → ['results/analysis/'](results/analysis/)
+   - Found in [`scripts/analyze_data.py`](scripts/analyze_data.py) → [`results/analysis/`](results/analysis/)
 
 Storage: The data is stored as flat CSV files rather than in a database. Every source reduces to the same observation unit, a country in a year, so one rectangular table per indicator is enough, and CSV files can be read by any tool, diffed in Git and archived easily. The repository is organized by stage:
 
@@ -86,7 +86,7 @@ We used 3 providers, 6 files in total. All 6 are non-trivial in size (thousands 
 
 ### Dataset 3: World Bank, World Development Indicators
 - Files: [`gdp_per_capita.csv`](data/raw/gdp_per_capita.csv), [`urban_population.csv`](data/raw/urban_population.csv), [`industry_including_construction.csv`](data/raw/industry_including_construction.csv), [`renewable_energy_consumption.csv`](data/raw/renewable_energy_consumption.csv).
-All can be found in ['data/raw/'](data/raw/)
+All can be found in [`data/raw/`](data/raw/)
 - Structure: each file begins with 4 metadata lines, then 266 rows (countries and income group aggregates) and one column a year.
 - Content: 4 indicators
   1. GDP/capita, `NY.GDP.PCAP.CD`, current US dollars used for income measure (RQ1, 3)
@@ -97,19 +97,19 @@ All can be found in ['data/raw/'](data/raw/)
 Characteristics: the series of renewable energy series ends in 2022, and the industry share has the most gaps (see Data quality below).
 
 ### How the dataset relates to our questions:
-The first research question relates the emissions (OWID) to the income (World Bank GDP/capita) and human development (UNDP HDI). The second question combines the emissions and HDI to see if very-high-HDI countries have lowered emissions while development continued. The third questions asks if industry share, urbanization, and renewable energy share (World Bank) explain emission differences between countries with smaller income. No single source alone is able to answer these questions, but all 3 share the ISO-3 country code and calendar year, which makes a genuine join able to occur. 
+The first research question relates the emissions (OWID) to the income (World Bank GDP/capita) and human development (UNDP HDI). The second question combines the emissions and HDI to see if very-high-HDI countries have lowered emissions while development continued. The third question asks whether industry share, urbanization, and renewable energy share (World Bank) explain emission differences between countries with similar incomes. No single source alone is able to answer these questions, but all 3 share the ISO-3 country code and calendar year, which makes a genuine join able to occur. 
 
 ### Integrated dataset
-[`data/integrated/country_year_integrated.csv`](data/integrated/country_year_integrated.csv) contains 6,630 rows (195 countries × 34 years, 1990-2023), and 8 columns: the composite key 'iso3' and 'year', plus 'hdi', 'co2_per_capita', 'gdp_per_capita', 'urban_population_pct', 'industry_share_pct' and 'renewable_energy_pct'. Every country-year has their own town, even where there are missing indicators. Missing values are bland cells. See the [data dictionary](docs/data_dictionary.md).
+[`data/integrated/country_year_integrated.csv`](data/integrated/country_year_integrated.csv) contains 6,630 rows (195 countries × 34 years, 1990-2023), and 8 columns: the composite key 'iso3' and 'year', plus 'hdi', 'co2_per_capita', 'gdp_per_capita', 'urban_population_pct', 'industry_share_pct' and 'renewable_energy_pct'. Every country-year has its own row, even where indicators are missing. Missing values are left as blank cells. See the [data dictionary](docs/data_dictionary.md).
 
 ### Ethical and legal constraints
 Personal data: All data are aggregated by country-level statistics. They have no individual-level records and no personally identifiable information, so no consent or privacy concerns arise.
 
-Licenses and terms of use: We reviewed the terms for the sources before redistributing any file. They are documented in full in ['docs/data_licenses.md'](docs/data_licenses.md)
+Licenses and terms of use: We reviewed the terms for the sources before redistributing any file. They are documented in full in [`docs/data_licenses.md`](docs/data_licenses.md)
 
 - Dataset 1: OWID CO2 was licensed by CC BY 4.0. The main obligations were to attribute OWID and the Global Carbon Project. Data from outside providers inside the file are under the original providers' terms.
 - Dataset 2: UNDP HDR 2025 time series was licensed by CC BY 3.0 IGO and UNDP terms of use. The main obligations were to attribute UNDP and identify modifications to comply with UNDP's published terms
-- Dataset 3: World Bank WDI was licensed by CC BY 4.0 and World Bank dataset terms. The main obligations are to the World Bank and any other restriction in an indicator's metadata applies still.
+- Dataset 3: World Bank WDI was licensed by CC BY 4.0 and World Bank dataset terms. The main obligations are to attribute the World Bank, and any additional restriction in an indicator's metadata applies still.
 
 We addressed the constraints as follows:
 - Attribution: Every source is cited in References below and attribution is repeated in the license files.
@@ -123,12 +123,12 @@ Interpretation constraints: GDP/capita is in current USD, not adjusted for purch
 
 We assessed quality twice, before and after the integration, covering the four required dimensions: accuracy, completeness, timeliness and consistency.
 
-Scripts: [`assess_data_quality.py`](scripts/assess_data_quality.py) → [`results/pre_integration_quality/`](results/pre_integration_quality/); [`assess_post_integration.py`](scripts/assess_post_integration.py) → [`results/post_integration_quality/`](results/post_integration_quality/). Before the assessments, ['scripts/verify_raw_data.py'](scripts/verify_raw_data.py) confirmed that all six raw files match the SHA-256 checksums in ([`verification_results.csv`](results/integrity/verification_results.csv)).
+Scripts: [`assess_data_quality.py`](scripts/assess_data_quality.py) → [`results/pre_integration_quality/`](results/pre_integration_quality/); [`assess_post_integration.py`](scripts/assess_post_integration.py) → [`results/post_integration_quality/`](results/post_integration_quality/). Before the assessments, [`scripts/verify_raw_data.py`](scripts/verify_raw_data.py) confirmed that all six raw files match the SHA-256 checksums in ([`verification_results.csv`](results/integrity/verification_results.csv)).
 
 ### Pre-integration assessment
 The assessment was run on raw files that are unmodified, restricted to 1990-2023. It ran before the aggregates were removed, so it also describes the non-country rows.
 
-- **Accuracy:** We screened indicators for negative values, HDI above 1, and percentages above 100. We found non of these in any of the 6 sources. These are screening checks but not proof that every value is accurate.
+- **Accuracy:** We screened indicators for negative values, HDI above 1, and percentages above 100. We found none of these in any of the 6 sources. These are screening checks but not proof that every value is accurate.
   
 - **Completeness:** Missing values range from 0.38% (urban population) to 13.54% (industry share). The other sources fall between: GDP/capita 4.39%, renewable energy 8.96%, OWID CO2 9.00% and HDI 9.85%. Coverage also varies by country as only 141 of 195 countries have HDI in 1990.
   
@@ -141,16 +141,16 @@ The assessment was run on raw files that are unmodified, restricted to 1990-2023
 
 ### Post-integration assessment
 
-- **Accuracy:** We reconciled the indicators in the integrated table against its cleaned source table. All 6 indicators matched completely across the over 6,630 country-year records, with no mismatched rows, so the join did not alter the values. One unusually high CO2 per capita observation was flagged, traced back to the original OWID files, found to match source, and retained. See ['source_reconciliation.csv'](source_reconciliation.csv) and ['quality_flags.csv'](quality_flags.csv)
+- **Accuracy:** We reconciled the indicators in the integrated table against its cleaned source table. All 6 indicators matched completely across all 6,630 country-year records, with no mismatched rows, so the join did not alter the values. One unusually high CO2 per capita observation was flagged, traced back to the original OWID files, found to match source, and retained. See [`source_reconciliation.csv`](results/post_integration_quality/source_reconciliation.csv) and [`quality_flags.csv`](results/post_integration_quality/quality_flags.csv).
   
-- **Completeness:** 78.29% (5,189 of 6,630 records) have values for all 6 indicators. Missing values were preserved rather than imputed, so the usable sample differs by research question, which we measured in the research question coverage output.
+- **Completeness:** 78.27% (5,189 of 6,630 records) have values for all 6 indicators. Missing values were preserved rather than imputed, so the usable sample differs by research question, which we measured in the research question coverage output.
   
-- **Timeliness:** The integrated dataset spans from 1990–2023. Renewable energy data ends in 2022, with limited coverage in that year, so RQ3 uses 2021 (see ['temporal_coverage.csv'](temporal_coverage.csv).
+- **Timeliness:** The integrated dataset spans from 1990–2023. Renewable energy data ends in 2022, with limited coverage in that year, so RQ3 uses 2021 (see [`temporal_coverage.csv`](results/post_integration_quality/temporal_coverage.csv)).
   
-- **Consistency:** The table has 6.630 unique keys for country-year with 195 countries and 34 years, with no duplicates.
+- **Consistency:** The table has 6,630 unique keys for country-year with 195 countries and 34 years, with no duplicates.
   
 **Evidence of successful integration:** Taken together, the results show that the claim that integration was reasonably successful is supported.
-1. The key structure is exactly what it should be: a complete 195 by 34 grid with no duplicates, so the join neither dropped nor rows multiplied.
+1. The key structure is exactly what it should be: a complete 195 by 34 grid with no duplicates, so the join neither dropped nor multiplied rows.
 2. Reconciliation shows a perfect match for all 6 indicators, so no values changed
 3. Integration introduced no additional missing values, so all gaps in the final table were already present in the cleaned sources
 4. The singular outlier was traced to the source rather than to the join. [`scripts/integrate_data.py`](scripts/integrate_data.py) also does not run if any cleaned table is missing a key or has duplicates, so these properties are not just observed, but enforced.
@@ -158,25 +158,45 @@ The assessment was run on raw files that are unmodified, restricted to 1990-2023
 
 ## Data cleaning
 
-*Draft outline (max 1000 words)*
-
 To begin our data cleaning process, we had to focus on upholding consistency and accuracy when faced with issues during the data quality assessment. Especially since we were working with three datasets from three different sources, we had to account for differences in formatting and identifiers. One notable difference was when comparing the wide formats from the UNDP and World Bank datasets to the long format from OWID. We focused on 1990-2023 to ensure consistent timespans across sources. 
 
 Additionally, we needed to confirm the accuracy of the data, since some sources did not group by country, and instead by region or income groups. To counteract this, we used the UNDP list of countries as a filter to ensure that the datasets had the same countries. Instead of estimating the missing values, we decided to leave them blank to avoid including inaccurate information.
 
 All cleaning is in [`scripts/clean_data.py`](scripts/clean_data.py); audit in [`results/cleaning/cleaning_summary.csv`](results/cleaning/cleaning_summary.csv). Each step and the issue it fixes:
 
-1. **Data format changes** We adjusted the UNDP and World Bank datasets to match the long format in the OWDI dataset to promote consistent structures.
-2. **Timeline Selection to 1990–2023** → We decided to limit the data between 1990-2023, to measure that that the datasets had data from the same time period
+1. **Data format changes** We adjusted the UNDP and World Bank datasets to match the long format in the OWID dataset to promote consistent structures.
+2. **Timeline Selection to 1990–2023** → We decided to limit the data between 1990-2023, to make sure that the datasets had data from the same time period
 3. **Country list from UNDP** Using the UNDP list, we were able to identify the 195 countries and their country codes to separate the individual countries from other groupings.
 4. **OWID and World Bank country codes** Using the country codes, we removed 2,169 OWID rows and 2,414 rows per World Bank file.
 5. **World Bank indicator codes** We checked the indicator codes within the World Bank file to check that the correct data was selected for our analysis
 6. **Convert values to numbers** Appropriate columns were chosen to be converted to numerics.
 7. **Invalid values** We looked for potentially invalid values, such as negative values or any HDI values outside the 0-1 range, or percentages above 100. We did not find any invalid values.
 8. **Duplicate checks** We looked for potential duplicates, such as duplicate countries in the same year, and we also did not find any duplicate values.
-9. **Missing values** As mentioned previously, we decided to leave missing values instead of estimating a value to prevent inaccuracies..
+9. **Missing values** As mentioned previously, we decided to leave missing values instead of estimating a value to prevent inaccuracies.
 
 As a result, we had six cleaned tables of 6,630 rows each, which [`integrate_data.py`](scripts/integrate_data.py) joins only if every key matches.
+
+### Data integration
+
+The six cleaned tables are joined by [`scripts/integrate_data.py`](scripts/integrate_data.py) into [`data/integrated/country_year_integrated.csv`](data/integrated/country_year_integrated.csv). This is a genuine join across sources on a shared composite key, not a concatenation: each source contributes different variables about the same country in the same year.
+
+| Source table | Join key | Contributed column |
+|---|---|---|
+| [`hdi.csv`](data/cleaned/hdi.csv) (UNDP, reference grid) | `iso3`, `year` | `hdi` |
+| [`co2_per_capita.csv`](data/cleaned/co2_per_capita.csv) (OWID) | `iso3`, `year` | `co2_per_capita` |
+| [`gdp_per_capita.csv`](data/cleaned/gdp_per_capita.csv) (World Bank) | `iso3`, `year` | `gdp_per_capita` |
+| [`urban_population_pct.csv`](data/cleaned/urban_population_pct.csv) (World Bank) | `iso3`, `year` | `urban_population_pct` |
+| [`industry_share_pct.csv`](data/cleaned/industry_share_pct.csv) (World Bank) | `iso3`, `year` | `industry_share_pct` |
+| [`renewable_energy_pct.csv`](data/cleaned/renewable_energy_pct.csv) (World Bank) | `iso3`, `year` | `renewable_energy_pct` |
+
+The integration works in four steps:
+
+1. **Validate each input.** Every cleaned table must have the expected columns, no missing or duplicate keys, and only years from 1990 to 2023.
+2. **Use HDI as the reference grid.** The UNDP table defines the 195 countries × 34 years. Before joining, the script checks that every other table has exactly the same set of keys; any missing or extra key stops the workflow with an error.
+3. **Join one-to-one.** Each table is merged onto the grid with a left join on (`iso3`, `year`), using pandas' `validate="one_to_one"` so a duplicated key cannot multiply rows.
+4. **Check the result.** The script confirms 6,630 rows, 195 countries, every year from 1990 to 2023 and no duplicate keys, and records missing values before and after the join in [`integration_summary.csv`](results/integration/integration_summary.csv).
+
+The join added no missing values to any indicator, and the post-integration check found that all 6,630 values for each of the six indicators match their cleaned source exactly ([`source_reconciliation.csv`](results/post_integration_quality/source_reconciliation.csv)). Because every source uses ISO-3 codes, no fuzzy matching on country names was needed.
 
 ## Findings
 
