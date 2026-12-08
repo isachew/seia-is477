@@ -14,7 +14,7 @@ A reproducible country-year dataset (195 countries, 1990–2023) that integrates
 | Member | Contributions |
 |---|---|
 | Ean Kim | Drafted and revised the [project plan](ProjectPlan.md); wrote the documentation, timeline and plan-change sections of the [status report](StatusReport.md); wrote the analysis step ([`scripts/analyze_data.py`](scripts/analyze_data.py)) and its visualizations; added the analysis step to the workflow; wrote the Summary, Findings, and References sections of this report; initial README structure |
-| Isa Chew | Created and coordinated the repository, organized the status report and updated the timeline. Wrote lessons learned, future work and challenges section.
+| Isa Chew | Created and coordinated the repository, organized the status report and updated the timeline. Wrote lessons learned, future work and challenges section. Contributed to data cleaning section.
 | Sarah Tzong | Data acquisition, SHA-256 verification, pre- and post-integration quality assessments, cleaning, integration and workflow orchestration; Data quality and Data cleaning sections; reproducibility testing |
 | Abigail Matern |  Data profile section, data quality section, data cleaning section. |
 
@@ -155,19 +155,23 @@ The assessment was run on raw files that are unmodified, restricted to 1990-2023
 
 *Draft outline (max 1000 words)*
 
+To begin our data cleaning process, we had to focus on upholding consistency and accuracy when faced with issues during the data quality assessment. Especially since we were working with three datasets from three different sources, we had to account for differences in formatting and identifiers. One notable difference was when comparing the wide formats from the UNDP and World Bank datasets to the long format from OWID. We focused on 1990-2023 to ensure consistent timespans across sources. 
+
+Additionally, we needed to confirm the accuracy of the data, since some sources did not group by country, and instead by region or income groups. To counteract this, we used the UNDP list of countries as a filter to ensure that the datasets had the same countries. Instead of estimating the missing values, we decided to leave them blank to avoid including inaccurate information.
+
 All cleaning is in [`scripts/clean_data.py`](scripts/clean_data.py); audit in [`results/cleaning/cleaning_summary.csv`](results/cleaning/cleaning_summary.csv). Each step and the issue it fixes:
 
-1. **Reshape to long format** (UNDP and World Bank year columns; skip World Bank metadata lines) → consistency.
-2. **Restrict to 1990–2023** → timeliness.
-3. **Country list from UNDP** (codes of exactly three capital letters, 195 countries) → removes aggregates.
-4. **Restrict OWID and World Bank to those codes** → removed 2,169 OWID rows and 2,414 rows per World Bank file.
-5. **Validate World Bank indicator codes** → accuracy (wrong download stops the script).
-6. **Convert values to numbers** → consistency.
-7. **Range validation** (negative, HDI outside 0–1, % above 100 set to missing) → accuracy; 0 found.
-8. **Duplicate-key check** → consistency; 0 found.
-9. **Keep missing values missing** (no interpolation) → completeness; avoids invented values.
+1. **Data format changes** We adjusted the UNDP and World Bank datasets to match the long format in the OWDI dataset to promote consistent structures.
+2. **Timeline Selection to 1990–2023** → We decided to limit the data between 1990-2023, to measure that that the datasets had data from the same time period
+3. **Country list from UNDP** Using the UNDP list, we were able to identify the 195 countries and their country codes to separate the individual countries from other groupings.
+4. **OWID and World Bank country codes** Using the country codes, we removed 2,169 OWID rows and 2,414 rows per World Bank file.
+5. **World Bank indicator codes** We checked the indicator codes within the World Bank file to check that the correct data was selected for our analysis
+6. **Convert values to numbers** Appropriate columns were chosen to be converted to numerics.
+7. **Invalid values** We looked for potentially invalid values, such as negative values or any HDI values outside the 0-1 range, or percentages above 100. We did not find any invalid values.
+8. **Duplicate checks** We looked for potential duplicates, such as duplicate countries in the same year, and we also did not find any duplicate values.
+9. **Missing values** As mentioned previously, we decided to leave missing values instead of estimating a value to prevent inaccuracies..
 
-Result: six cleaned tables of 6,630 rows each, which [`integrate_data.py`](scripts/integrate_data.py) joins only if every key matches.
+As a result, we had six cleaned tables of 6,630 rows each, which [`integrate_data.py`](scripts/integrate_data.py) joins only if every key matches.
 
 ## Findings
 
@@ -238,7 +242,7 @@ As mentioned previously, missing data and potential outlier observations were no
 
 To support reproducibility, we performed various tests in a new Python environment, and we actually found that SciPy was missing from the declared dependencies. This ended up preventing the completeness of the project and interrupted calculations, therefore affecting the reproducibility. After discovering this issue, we added SciPy to requirements.txt and continued testing. Since the datasets we used could also potentially change, we also had our acquisition workflow use the original datasets and verify sameness with checksums. 
 
-We also had to ensure licensing readiness. After finding data from all different sources and organizations, we then had to assess their licensing and redistribution restrictions and availability to make sure we could appropriately use them in our public repository.  
+We also had to ensure licensing requirements were met. After finding data from all different sources and organizations, we then had to assess their licensing and redistribution restrictions and availability to make sure we could appropriately use them in our public repository.  
 
 Lastly, we also had a challenge with the project coordination and timing of the project. While our timeline ended up allocating more time than originally expected, which led to adjusted projected dates and responsibilities, we were able to consider how this could be planned better in the future.
 
