@@ -16,7 +16,7 @@ A reproducible country-year dataset (195 countries, 1990–2023) that integrates
 | Ean Kim | Drafted and revised the [project plan](ProjectPlan.md); wrote the documentation, timeline and plan-change sections of the [status report](StatusReport.md); wrote the analysis step ([`scripts/analyze_data.py`](scripts/analyze_data.py)) and its visualizations; added the analysis step to the workflow; wrote the Summary, Findings, and References sections of this report; initial README structure; data integration subsection; data license and metadata contact/creator updates |
 | Isa Chew | Created and coordinated the repository, organized the status report and updated the timeline. Wrote lessons learned, future work and challenges section. Contributed to data cleaning section.
 | Sarah Tzong | Data acquisition, SHA-256 verification and checksum manifest, pre- and post-integration quality assessments (including source-to-integrated reconciliation), cleaning, integration and workflow orchestration; LICENSE, data licensing documentation, data dictionary and metadata updates; Reproducing section; reproducibility testing |
-| Abigail Matern |  Data profile section and data quality section |
+| Abigail Matern | License and terms-of-use review, graphs and visualizations, data interpretation, fully drafter the Data profile section and data quality section |
 
 ## Summary
 
