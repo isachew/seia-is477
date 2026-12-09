@@ -143,7 +143,7 @@ The assessment was run on raw files that are unmodified, restricted to 1990-2023
 
 - **Accuracy:** We reconciled the indicators in the integrated table against its cleaned source table. All 6 indicators matched completely across all 6,630 country-year records, with no mismatched rows, so the join did not alter the values. One unusually high CO2 per capita observation was flagged, traced back to the original OWID files, found to match source, and retained. See [`source_reconciliation.csv`](results/post_integration_quality/source_reconciliation.csv) and [`quality_flags.csv`](results/post_integration_quality/quality_flags.csv).
   
-- **Completeness:** 78.27% (5,189 of 6,630 records) have values for all 6 indicators. Missing values were preserved rather than imputed, so the usable sample differs by research question, which we measured in the [research question coverage output](results/post_integration_quality/research_question_coverage.csv)
+- **Completeness:** 78.27% (5,189 of 6,630 records) have values for all 6 indicators. Missing values were preserved rather than imputed, so the usable sample differs by research question, which we measured in the [research question coverage output.](results/post_integration_quality/research_question_coverage.csv)
   
 - **Timeliness:** The integrated dataset spans from 1990–2023. Renewable energy data ends in 2022, with limited coverage in that year, so RQ3 uses 2021 (see [`temporal_coverage.csv`](results/post_integration_quality/temporal_coverage.csv)).
   
