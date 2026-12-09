@@ -9,13 +9,13 @@ A reproducible country-year dataset (195 countries, 1990–2023) that integrates
 - Sarah Tzong (GitHub: sarahtzong)
 - Abigail Matern (GitHub: aematern)
 
-### Contribution statement
+### Contribution Statement
 
 | Member | Contributions |
 |---|---|
 | Ean Kim | Drafted and revised the [project plan](ProjectPlan.md); wrote the documentation, timeline and plan-change sections of the [status report](StatusReport.md); wrote the analysis step ([`scripts/analyze_data.py`](scripts/analyze_data.py)) and its visualizations; added the analysis step to the workflow; wrote the Summary, Findings, and References sections of this report; initial README structure; data integration subsection; data license and metadata contact/creator updates |
 | Isa Chew | Created and coordinated the repository, organized the status report and updated the timeline. Wrote lessons learned, future work and challenges section. Contributed to data cleaning section.
-| Sarah Tzong | Data acquisition, SHA-256 verification and checksum manifest, pre- and post-integration quality assessments (including source-to-integrated reconciliation), cleaning, integration and workflow orchestration; LICENSE, data licensing documentation, data dictionary and metadata updates; Reproducing section; reproducibility testing |
+| Sarah Tzong | Developed the data acquisition, cleaning and integration scripts, and conducted data quality assessments. Automated the data curation workflow and contributed to licensing documentation, the data dictionary, and metadata. Wrote the Reproducing section and tested the workflow. |
 | Abigail Matern | License and terms-of-use review, data validation, challenges section of status report, fully drafted the Data profile section and data quality section|
 
 ## Summary
@@ -36,9 +36,9 @@ Our main findings are descriptive. Across 187 countries in 2023, CO₂ per capit
 
 The project delivers a reusable integrated dataset with a data dictionary and machine-readable metadata, along with every script and intermediate output needed to reproduce it.
 
-## Data profile
+## Data Profile
 
-### Data lifecycle and organization
+### Data Lifecycle and Organization
 We organized this project around the DataONE lifecycle: Plan → Collect → Assure → Describe → Preserve → Integrate → Analyze, with one script and one output folder per stage.
 
 1. Plan: We determined the research questions, datasets, roles, and time frames
@@ -68,7 +68,7 @@ Folders:
 
 The raw files are committed directly to the repository.
 
-### Source datasets
+### Source Datasets
 We used 3 providers, 6 files in total. All 6 are non-trivial in size (thousands of rows each) and were accessed on November 15 2026. 
 
 ### Dataset 1: Our World in Data, CO₂ and Greenhouse Gas Emissions
@@ -99,10 +99,10 @@ Characteristics: the series of renewable energy series ends in 2022, and the ind
 ### How the dataset relates to our questions:
 The first research question relates the emissions (OWID) to the income (World Bank GDP/capita) and human development (UNDP HDI). The second question combines the emissions and HDI to see if very-high-HDI countries have lowered emissions while development continued. The third question asks whether industry share, urbanization, and renewable energy share (World Bank) explain emission differences between countries with similar incomes. No single source alone is able to answer these questions, but all 3 share the ISO-3 country code and calendar year, which makes a genuine join able to occur. 
 
-### Integrated dataset
+### Integrated Dataset
 [`data/integrated/country_year_integrated.csv`](data/integrated/country_year_integrated.csv) contains 6,630 rows (195 countries × 34 years, 1990-2023), and 8 columns: the composite key 'iso3' and 'year', plus 'hdi', 'co2_per_capita', 'gdp_per_capita', 'urban_population_pct', 'industry_share_pct' and 'renewable_energy_pct'. Every country-year has its own row, even where indicators are missing. Missing values are left as blank cells. See the [data dictionary](docs/data_dictionary.md).
 
-### Ethical and legal constraints
+### Ethical and Legal Constraints
 Personal data: All data are aggregated by country-level statistics. They have no individual-level records and no personally identifiable information, so no consent or privacy concerns arise.
 
 Licenses and terms of use: We reviewed the terms for the sources before redistributing any file. They are documented in full in [`docs/data_licenses.md`](docs/data_licenses.md)
@@ -119,13 +119,13 @@ We addressed the constraints as follows:
 Interpretation constraints: GDP/capita is in current USD, not adjusted for purchasing power or inflation, so comparisons across years and countries are limited. The analysis is descriptive and observational. 
 
 
-## Data quality
+## Data Quality
 
 We assessed quality twice, before and after the integration, covering the four required dimensions: accuracy, completeness, timeliness and consistency.
 
 Scripts: [`assess_data_quality.py`](scripts/assess_data_quality.py) → [`results/pre_integration_quality/`](results/pre_integration_quality/); [`assess_post_integration.py`](scripts/assess_post_integration.py) → [`results/post_integration_quality/`](results/post_integration_quality/). Before the assessments, [`scripts/verify_raw_data.py`](scripts/verify_raw_data.py) confirmed that all six raw files match the SHA-256 checksums in ([`verification_results.csv`](results/integrity/verification_results.csv)).
 
-### Pre-integration assessment
+### Pre-Integration Assessment
 The assessment was run on raw files that are unmodified, restricted to 1990-2023. It ran before the aggregates were removed, so it also describes the non-country rows.
 
 - **Accuracy:** We screened indicators for negative values, HDI above 1, and percentages above 100. We found none of these in any of the 6 sources. These are screening checks but not proof that every value is accurate.
@@ -139,7 +139,7 @@ The assessment was run on raw files that are unmodified, restricted to 1990-2023
 - **Integration feasibility:** All of the sources are joinable and complementary. They share the ISO-3 country code and calendar year as a common key, overlap across 1990-2023, and provide a different variable needed for our research questions. The assessment also showed what happened first: aggregates needed to be removed and the layouts had to be reshaped to a common long format. Those findings drove the cleaning steps below.
 
 
-### Post-integration assessment
+### Post-Integration Assessment
 
 - **Accuracy:** We reconciled the indicators in the integrated table against its cleaned source table. All 6 indicators matched completely across all 6,630 country-year records, with no mismatched rows, so the join did not alter the values. One unusually high CO2 per capita observation was flagged, traced back to the original OWID files, found to match source, and retained. See [`source_reconciliation.csv`](results/post_integration_quality/source_reconciliation.csv) and [`quality_flags.csv`](results/post_integration_quality/quality_flags.csv).
   
@@ -149,14 +149,14 @@ The assessment was run on raw files that are unmodified, restricted to 1990-2023
   
 - **Consistency:** The table has 6,630 unique keys for country-year with 195 countries and 34 years, with no duplicates.
   
-**Evidence of successful integration:** Taken together, the results show that the claim that integration was reasonably successful is supported.
+**Evidence of Successful Integration:** Taken together, the results show that the claim that integration was reasonably successful is supported.
 1. The key structure is exactly what it should be: a complete 195 by 34 grid with no duplicates, so the join neither dropped nor multiplied rows.
 2. Reconciliation shows a perfect match for all 6 indicators, so no values changed
 3. Integration introduced no additional missing values, so all gaps in the final table were already present in the cleaned sources
 4. The singular outlier was traced to the source rather than to the join. [`scripts/integrate_data.py`](scripts/integrate_data.py) also does not run if any cleaned table is missing a key or has duplicates, so these properties are not just observed, but enforced.
 
 
-## Data cleaning
+## Data Cleaning
 
 To begin our data cleaning process, we had to focus on upholding consistency and accuracy when faced with issues during the data quality assessment. Especially since we were working with three datasets from three different sources, we had to account for differences in formatting and identifiers. One notable difference was when comparing the wide formats from the UNDP and World Bank datasets to the long format from OWID. We focused on 1990-2023 to ensure consistent timespans across sources. 
 
@@ -176,11 +176,11 @@ All cleaning is in [`scripts/clean_data.py`](scripts/clean_data.py); audit in [`
 
 As a result, we had six cleaned tables of 6,630 rows each, which [`integrate_data.py`](scripts/integrate_data.py) joins only if every key matches.
 
-### Data integration
+### Data Integration
 
 The six cleaned tables are joined by [`scripts/integrate_data.py`](scripts/integrate_data.py) into [`data/integrated/country_year_integrated.csv`](data/integrated/country_year_integrated.csv). This is a genuine join across sources on a shared composite key, not a concatenation: each source contributes different variables about the same country in the same year.
 
-| Source table | Join key | Contributed column |
+| Source Table | Join Key | Contributed Column |
 |---|---|---|
 | [`hdi.csv`](data/cleaned/hdi.csv) (UNDP, reference grid) | `iso3`, `year` | `hdi` |
 | [`co2_per_capita.csv`](data/cleaned/co2_per_capita.csv) (OWID) | `iso3`, `year` | `co2_per_capita` |
@@ -202,13 +202,13 @@ The join added no missing values to any indicator, and the post-integration chec
 
 All results are produced by [`scripts/analyze_data.py`](scripts/analyze_data.py) and saved in [`results/analysis/`](results/analysis/); the key numbers are collected in [`analysis_summary.md`](results/analysis/analysis_summary.md). The analysis is descriptive: medians, counts and Spearman rank correlations.
 
-### RQ1: Emissions, income and human development
+### RQ1: Emissions, Income, and Human Development
 
 ![CO2 per capita vs GDP per capita, colored by HDI](results/analysis/rq1_co2_gdp_hdi.png)
 
 In 2023, across 187 countries with all three variables, CO₂ per capita is strongly related to both GDP per capita (Spearman ρ = 0.854) and HDI (ρ = 0.843) ([`rq1_correlations.csv`](results/analysis/rq1_correlations.csv)). Median emissions rise at each HDI level ([`rq1_co2_by_hdi_group.csv`](results/analysis/rq1_co2_by_hdi_group.csv)):
 
-| HDI group | Countries | Median CO₂ per capita (tonnes) |
+| HDI Group | Countries | Median CO₂ per Capita (tonnes) |
 |---|---:|---:|
 | Low | 23 | 0.18 |
 | Medium | 42 | 0.73 |
@@ -217,13 +217,13 @@ In 2023, across 187 countries with all three variables, CO₂ per capita is stro
 
 The chart also shows that the relationship flattens at the top: among the richest countries, emissions range widely, from about 3 to more than 30 tonnes per person, so high income does not determine a single level of emissions.
 
-### RQ2: Very-high-HDI countries
+### RQ2: Very-high-HDI Countries
 
 ![Median HDI and CO2 per capita for very-high-HDI countries](results/analysis/rq2_very_high_hdi_trend.png)
 
 Of the 73 countries with very high HDI (≥ 0.800) in 2023, 47 (64%) increased their HDI and reduced CO₂ per capita between their first and last year of data ([`rq2_very_high_hdi_countries.csv`](results/analysis/rq2_very_high_hdi_countries.csv)). The median country raised HDI by 0.139 while cutting per-capita emissions by 15.5%. For the 61 countries with data in every year, median HDI rose steadily, while median CO₂ per capita peaked in 2003 at 9.01 tonnes and fell to 5.69 tonnes in 2023 ([`rq2_very_high_hdi_trend.csv`](results/analysis/rq2_very_high_hdi_trend.csv)). Some of the largest declines (Estonia −73%, Romania −56%) partly reflect the collapse of heavy industry after 1990, not only cleaner energy.
 
-### RQ3: Differences at similar income levels
+### RQ3: Differences at Similar Income Levels
 
 ![Correlation of urbanization, industry and renewables with CO2, by income quartile](results/analysis/rq3_factors_by_income.png)
 
@@ -233,9 +233,9 @@ Using 2021 data for 184 countries split into GDP per capita quartiles ([`rq3_fac
 
 Taken together, the three questions give a consistent picture. Richer, more developed countries emit far more CO₂ per person, so development and emissions are strongly linked across countries (RQ1). But that link is not fixed over time: most very-high-HDI countries have kept improving human development while cutting per-capita emissions since the mid-2000s (RQ2). The energy mix appears to be the clearest difference between similar-income countries with high and low emissions (RQ3). Because these are correlations from observational data, they describe patterns that a causal study could test; they do not show that any single factor reduces emissions.
 
-## Future work
+## Future Work
 
-**Lessons learned**
+**Lessons Learned**
 
 Throughout this project, one of the most important lessons was understanding the importance of data preparation that precedes analysis. While we initially planned to look more at the relationship between carbon emissions, income, and human development, the majority of our responsibilities were more related to combining and then analyzing our datasets. We first focused on finding and acquiring the data, assessing whether it fit our needs, and cleaning it for analysis and integration. Especially when working with different sources, we found that we needed to adapt to and work with different identifiers and overall structures. It helped us look more at the data lifecycle applications and the significance of data curation. 
 
@@ -244,7 +244,7 @@ Additionally, we noted how data quality assessments are integral to the success 
 Finally, the most impactful lesson would be that of data reproducibility. Since we had separated our acquisition, cleaning, integration, and analysis process scripts, this helped us outline a clearer workflow that others can use to follow, repeat, and monitor potential errors. Since we used SHA-256 checksums and data quality checks, it also helped us improve our data consistency.
 
 
-**Future improvements**
+**Future Improvements**
 
 In considering future improvements, we believe that there are several ways in which our project can be both improved and expanded on. Although we already had some checks implemented, we thought that our data quality assessment would be improved if we compared the GDP and population estimates used across the Our World in Data and World Bank databases for accuracy. Our current processes allowed for missing values and potential inconsistencies to be highlighted, but we believe that comparing the data among these resources would only further strengthen the data quality.
 
